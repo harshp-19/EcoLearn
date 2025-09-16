@@ -96,27 +96,28 @@ export const ChallengeUploadModal = ({ isOpen, onClose, onUpload }: ChallengeUpl
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="glass-card max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center text-xl">
-            <Camera className="w-6 h-6 mr-2 text-secondary" />
-            Submit Plastic-Free Challenge
+          <DialogTitle className="flex items-center text-2xl font-bold">
+            <Camera className="w-7 h-7 mr-3 text-secondary animate-bounce-gentle" />
+            📸 Challenge Upload Zone!
           </DialogTitle>
+          <p className="text-center text-muted-foreground mt-2">Share your eco-action for teacher approval! 🌱</p>
         </DialogHeader>
 
         <div className="space-y-6">
           {/* Available Challenges */}
-          <div>
-            <h3 className="font-semibold mb-3">Available Challenges</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="bg-gradient-to-r from-secondary/5 to-accent/5 rounded-xl p-6 border border-secondary/20">
+            <h3 className="font-bold text-lg mb-4 text-center eco-gradient bg-clip-text text-transparent">🌟 Choose Your Eco-Mission! 🌟</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {challenges.map((challenge) => (
-                <Card key={challenge.id} className="border-secondary/20 hover:border-secondary/40 transition-all duration-300">
+                <Card key={challenge.id} className="border-secondary/30 hover:border-secondary hover:shadow-lg transition-all duration-300 hover:scale-105 group">
                   <CardContent className="p-4">
-                    <div className="flex justify-between items-start mb-2">
-                      <h4 className="font-medium text-sm">{challenge.title}</h4>
-                      <span className="text-xs bg-secondary/10 text-secondary font-medium px-2 py-1 rounded">
-                        +{challenge.points} pts
+                    <div className="flex justify-between items-start mb-3">
+                      <h4 className="font-bold text-sm group-hover:text-secondary transition-colors">{challenge.title}</h4>
+                      <span className="text-xs bg-gradient-to-r from-secondary to-accent text-white font-bold px-3 py-1 rounded-full animate-pulse-soft">
+                        🌟 +{challenge.points} pts
                       </span>
                     </div>
-                    <p className="text-xs text-muted-foreground">{challenge.description}</p>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{challenge.description}</p>
                   </CardContent>
                 </Card>
               ))}
@@ -124,15 +125,15 @@ export const ChallengeUploadModal = ({ isOpen, onClose, onUpload }: ChallengeUpl
           </div>
 
           {/* File Upload Area */}
-          <div>
-            <h3 className="font-semibold mb-3">Upload Your Photo</h3>
+          <div className="bg-gradient-to-r from-accent/5 to-primary/5 rounded-xl p-6 border border-accent/20">
+            <h3 className="font-bold text-lg mb-4 text-center">📤 Upload Your Proof! 📤</h3>
             <div
-              className={`relative border-2 border-dashed rounded-lg p-8 text-center transition-all duration-300 ${
+              className={`relative border-2 border-dashed rounded-xl p-8 text-center transition-all duration-300 hover:scale-102 ${
                 dragActive
-                  ? 'border-secondary bg-secondary/10'
+                  ? 'border-secondary bg-gradient-to-r from-secondary/10 to-secondary/20 shadow-lg'
                   : selectedFile
-                  ? 'border-green-400 bg-green-50'
-                  : 'border-muted-foreground/30 hover:border-secondary/50 hover:bg-secondary/5'
+                  ? 'border-green-500 bg-gradient-to-r from-green-50 to-emerald-50 shadow-lg animate-pulse-soft'
+                  : 'border-accent/40 hover:border-accent hover:bg-accent/5 hover:shadow-md'
               }`}
               onDragEnter={handleDrag}
               onDragLeave={handleDrag}
@@ -162,21 +163,21 @@ export const ChallengeUploadModal = ({ isOpen, onClose, onUpload }: ChallengeUpl
                   >
                     <X className="w-4 h-4" />
                   </Button>
-                  <div className="flex items-center justify-center mt-4 text-green-600">
-                    <CheckCircle className="w-5 h-5 mr-2" />
-                    <span className="font-medium">Photo ready for upload!</span>
+                  <div className="flex items-center justify-center mt-4 text-green-600 animate-bounce-gentle">
+                    <CheckCircle className="w-6 h-6 mr-2" />
+                    <span className="font-bold text-lg">🎉 Photo ready for upload! 🚀</span>
                   </div>
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <Upload className="w-12 h-12 mx-auto text-muted-foreground" />
+                  <Upload className="w-16 h-16 mx-auto text-accent animate-bounce-gentle" />
                   <div>
-                    <p className="text-lg font-medium">Drop your photo here</p>
-                    <p className="text-muted-foreground">or click to browse files</p>
+                    <p className="text-xl font-bold eco-gradient bg-clip-text text-transparent">📸 Drop your photo here!</p>
+                    <p className="text-muted-foreground font-medium">or click to browse files ✨</p>
                   </div>
-                  <Button variant="outline" className="border-secondary text-secondary hover:bg-secondary hover:text-secondary-foreground">
-                    <Upload className="w-4 h-4 mr-2" />
-                    Choose Photo
+                  <Button className="btn-playful border-accent text-white">
+                    <Upload className="w-5 h-5 mr-2" />
+                    🌟 Choose Photo
                   </Button>
                 </div>
               )}
@@ -184,28 +185,28 @@ export const ChallengeUploadModal = ({ isOpen, onClose, onUpload }: ChallengeUpl
           </div>
 
           {/* Description */}
-          <div>
-            <h3 className="font-semibold mb-3">Describe Your Action</h3>
+          <div className="bg-gradient-to-r from-primary/5 to-secondary/5 rounded-xl p-6 border border-primary/20">
+            <h3 className="font-bold text-lg mb-4 text-center">✍️ Tell Your Eco-Story! ✍️</h3>
             <Textarea
-              placeholder="Tell us about your plastic-free action... Which plastic item did you avoid? How did you use alternatives instead?"
+              placeholder="🌱 Share your eco-adventure! What plastic did you avoid? How did you use alternatives? Make it inspiring! ✨"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="min-h-24 bg-white/50 backdrop-blur-sm border-white/20 focus:border-secondary/50"
+              className="min-h-32 bg-white/70 backdrop-blur-sm border-primary/30 focus:border-secondary hover:border-secondary/50 transition-all duration-300 text-base"
             />
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-between pt-4">
-            <Button variant="outline" onClick={handleClose}>
-              Cancel
+          <div className="flex justify-between pt-6">
+            <Button variant="outline" onClick={handleClose} className="hover:scale-105 transition-all duration-300">
+              ❌ Cancel
             </Button>
             <Button 
               onClick={handleSubmit}
               disabled={!selectedFile || !description.trim()}
-              className="bg-gradient-to-r from-secondary to-secondary-light hover:from-secondary-light hover:to-secondary text-white"
+              className="btn-playful disabled:opacity-50 disabled:cursor-not-allowed relative sparkle"
             >
-              <Upload className="w-4 h-4 mr-2" />
-              Submit Challenge
+              <Upload className="w-5 h-5 mr-2" />
+              🚀 Submit Challenge!
             </Button>
           </div>
         </div>

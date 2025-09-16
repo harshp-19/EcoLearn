@@ -35,9 +35,11 @@ const StudentDashboard = () => {
   const [ecoPoints, setEcoPoints] = useState(85);
   const [showQuizModal, setShowQuizModal] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
-  const [badges, setBadges] = useState(['First Steps', 'Quiz Master']);
+  const [badges, setBadges] = useState(['🌱 First Steps', '🧠 Quiz Master']);
   const [completedQuizzes, setCompletedQuizzes] = useState(3);
   const [approvedChallenges, setApprovedChallenges] = useState(2);
+  const [streak, setStreak] = useState(5);
+  const [showCelebration, setShowCelebration] = useState(false);
 
   const leaderboard: Student[] = [
     { id: 1, name: 'Alex Chen', points: 245 },
@@ -61,23 +63,29 @@ const StudentDashboard = () => {
     if (correct) {
       setEcoPoints(prev => prev + 5);
       setCompletedQuizzes(prev => prev + 1);
+      setStreak(prev => prev + 1);
+      setShowCelebration(true);
+      
       toast({
-        title: "🎉 Correct Answer!",
-        description: "+5 eco-points earned",
+        title: "🎉 Awesome! Correct Answer!",
+        description: `+5 eco-points earned! 🌟 Streak: ${streak + 1} days`,
       });
       
+      // Celebration timeout
+      setTimeout(() => setShowCelebration(false), 1000);
+      
       // Check for new badges
-      if (completedQuizzes + 1 === 5 && !badges.includes('Quiz Expert')) {
-        setBadges(prev => [...prev, 'Quiz Expert']);
+      if (completedQuizzes + 1 === 5 && !badges.includes('🎯 Quiz Expert')) {
+        setBadges(prev => [...prev, '🎯 Quiz Expert']);
         toast({
-          title: "🏆 New Badge Unlocked!",
-          description: "Quiz Expert - Complete 5 quizzes",
+          title: "🏆 NEW BADGE UNLOCKED!",
+          description: "🎯 Quiz Expert - Complete 5 quizzes! Amazing!",
         });
       }
     } else {
       toast({
-        title: "❌ Incorrect",
-        description: "Try again to earn points!",
+        title: "❌ Oops! Not quite right",
+        description: "Don't worry! Try again to earn those points! 💪",
         variant: "destructive"
       });
     }
@@ -110,9 +118,13 @@ const StudentDashboard = () => {
           </div>
           
           <div className="flex items-center space-x-6">
-            <div className="flex items-center space-x-2 bg-primary/10 rounded-full px-4 py-2">
-              <Trophy className="w-5 h-5 text-primary" />
-              <span className="font-bold text-primary">{ecoPoints} pts</span>
+            <div className={`flex items-center space-x-2 bg-primary/10 rounded-full px-4 py-2 transition-all duration-300 ${showCelebration ? 'celebration animate-wiggle' : ''}`}>
+              <Trophy className="w-5 h-5 text-primary animate-bounce-gentle" />
+              <span className="font-bold text-primary text-xl">{ecoPoints}</span>
+              <span className="text-sm font-medium text-primary/80">eco-points ✨</span>
+            </div>
+            <div className="flex items-center space-x-2 bg-accent/10 rounded-full px-3 py-1">
+              <span className="text-sm font-semibold text-accent">🔥 {streak} day streak!</span>
             </div>
             
             <div className="flex items-center space-x-2">
@@ -172,18 +184,17 @@ const StudentDashboard = () => {
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button 
                   onClick={() => setShowQuizModal(true)}
-                  className="flex-1 btn-eco"
+                  className="flex-1 btn-playful relative sparkle"
                 >
-                  <Target className="w-4 h-4 mr-2" />
-                  Take Quiz (+5 pts)
+                  <Target className="w-5 h-5 mr-2 animate-bounce-gentle" />
+                  🎯 Take Quiz (+5 pts)
                 </Button>
                 <Button 
                   onClick={() => setShowUploadModal(true)}
-                  variant="outline"
-                  className="flex-1 border-secondary text-secondary hover:bg-secondary hover:text-secondary-foreground"
+                  className="flex-1 btn-eco hover:rotate-1 transform transition-all duration-300"
                 >
                   <Upload className="w-4 h-4 mr-2" />
-                  Upload Challenge Photo
+                  📸 Upload Challenge
                 </Button>
               </div>
             </CardContent>
@@ -196,17 +207,17 @@ const StudentDashboard = () => {
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-primary mb-2">{completedQuizzes}</div>
-                  <p className="text-sm text-muted-foreground">Quizzes Completed</p>
+                <div className="text-center p-4 rounded-xl bg-primary/5 hover:bg-primary/10 transition-all duration-300 hover:scale-105">
+                  <div className="text-4xl font-bold text-primary mb-2 animate-bounce-gentle">{completedQuizzes}</div>
+                  <p className="text-sm font-medium text-primary">🧠 Quizzes Completed</p>
                 </div>
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-secondary mb-2">{approvedChallenges}</div>
-                  <p className="text-sm text-muted-foreground">Challenges Approved</p>
+                <div className="text-center p-4 rounded-xl bg-secondary/5 hover:bg-secondary/10 transition-all duration-300 hover:scale-105">
+                  <div className="text-4xl font-bold text-secondary mb-2 animate-bounce-gentle">{approvedChallenges}</div>
+                  <p className="text-sm font-medium text-secondary">✅ Challenges Approved</p>
                 </div>
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-accent mb-2">{badges.length}</div>
-                  <p className="text-sm text-muted-foreground">Badges Earned</p>
+                <div className="text-center p-4 rounded-xl bg-accent/5 hover:bg-accent/10 transition-all duration-300 hover:scale-105">
+                  <div className="text-4xl font-bold text-accent mb-2 animate-bounce-gentle">{badges.length}</div>
+                  <p className="text-sm font-medium text-accent">🏆 Badges Earned</p>
                 </div>
               </div>
             </CardContent>
@@ -224,17 +235,17 @@ const StudentDashboard = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-primary mb-2">{currentLevel.name}</div>
-                <div className="relative">
-                  <Progress value={currentLevel.progress} className="h-3" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-primary/40 rounded-full progress-glow" 
-                       style={{ width: `${currentLevel.progress}%` }} />
+                <div className="text-center">
+                  <div className="text-2xl font-bold eco-gradient bg-clip-text text-transparent mb-3 animate-pulse-soft">{currentLevel.name}</div>
+                  <div className="relative mb-4">
+                    <Progress value={currentLevel.progress} className="h-4 bg-muted/30" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-primary via-secondary to-accent rounded-full progress-glow transition-all duration-1000 ease-out" 
+                         style={{ width: `${currentLevel.progress}%` }} />
+                  </div>
+                  <p className="text-sm font-medium text-muted-foreground bg-muted/20 rounded-full px-3 py-1">
+                    🎯 Next: {currentLevel.next}
+                  </p>
                 </div>
-                <p className="text-xs text-muted-foreground mt-2">
-                  Next: {currentLevel.next}
-                </p>
-              </div>
               
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-sm">
@@ -281,20 +292,20 @@ const StudentDashboard = () => {
                 {leaderboard.map((student, index) => (
                   <div 
                     key={student.id}
-                    className={`flex items-center justify-between p-3 rounded-lg transition-all duration-300 ${
+                    className={`flex items-center justify-between p-4 rounded-xl transition-all duration-300 hover:scale-105 ${
                       student.name === 'You' 
-                        ? 'bg-primary/10 border border-primary/20 transform scale-105' 
-                        : 'bg-muted/30'
+                        ? 'bg-gradient-to-r from-primary/10 to-secondary/10 border-2 border-primary/30 leaderboard-highlight transform scale-105 shadow-lg' 
+                        : 'bg-muted/20 hover:bg-muted/40 border border-muted/30'
                     }`}
                   >
                     <div className="flex items-center space-x-3">
-                      <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                        index === 0 ? 'bg-yellow-500 text-white' :
-                        index === 1 ? 'bg-gray-400 text-white' :
-                        index === 2 ? 'bg-orange-500 text-white' :
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300 hover:scale-110 ${
+                        index === 0 ? 'bg-gradient-to-r from-yellow-400 to-yellow-500 text-white animate-pulse-soft' :
+                        index === 1 ? 'bg-gradient-to-r from-gray-300 to-gray-400 text-white' :
+                        index === 2 ? 'bg-gradient-to-r from-orange-400 to-orange-500 text-white' :
                         'bg-muted text-muted-foreground'
                       }`}>
-                        {index + 1}
+                        {index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : index + 1}
                       </div>
                       <span className={`font-medium ${student.name === 'You' ? 'text-primary' : ''}`}>
                         {student.name}
@@ -316,25 +327,26 @@ const StudentDashboard = () => {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 gap-2">
-                {badges.map((badge, index) => (
-                  <Badge 
-                    key={index}
-                    variant="outline"
-                    className="justify-center p-2 bg-gradient-to-r from-primary/10 to-secondary/10 border-primary/20 text-primary animate-pulse-soft"
-                  >
-                    {badge}
-                  </Badge>
-                ))}
-                {badges.length < 4 && (
-                  <Badge 
-                    variant="outline" 
-                    className="justify-center p-2 bg-muted/20 border-dashed text-muted-foreground"
-                  >
-                    Locked
-                  </Badge>
-                )}
-              </div>
+                <div className="grid grid-cols-1 gap-3">
+                  {badges.map((badge, index) => (
+                    <Badge 
+                      key={index}
+                      variant="outline"
+                      className="justify-center p-3 bg-gradient-to-r from-primary/10 via-secondary/10 to-accent/10 border-primary/30 text-primary font-semibold text-sm hover:scale-105 transition-all duration-300 sparkle animate-pulse-soft"
+                    >
+                      {badge}
+                    </Badge>
+                  ))}
+                  {Array.from({ length: Math.max(0, 4 - badges.length) }).map((_, index) => (
+                    <Badge 
+                      key={`locked-${index}`}
+                      variant="outline" 
+                      className="justify-center p-3 bg-muted/10 border-dashed border-muted/30 text-muted-foreground hover:border-primary/20 transition-all duration-300"
+                    >
+                      🔒 Unlock at {100 + (badges.length + index) * 50} pts
+                    </Badge>
+                  ))}
+                </div>
             </CardContent>
           </Card>
         </div>

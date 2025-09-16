@@ -85,29 +85,31 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="glass-card max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center text-xl">
-            <Target className="w-6 h-6 mr-2 text-primary" />
-            Plastic Pollution Knowledge Quiz
+          <DialogTitle className="flex items-center text-2xl font-bold">
+            <Target className="w-7 h-7 mr-3 text-primary animate-bounce-gentle" />
+            🧠 Plastic Pollution Quiz Challenge!
           </DialogTitle>
+          <p className="text-center text-muted-foreground mt-2">Test your eco-knowledge and earn rewards! 🌟</p>
         </DialogHeader>
 
         <div className="space-y-6">
           {/* Progress Bar */}
-          <div className="flex items-center space-x-2">
-            <span className="text-sm font-medium">Question {currentQuestion + 1} of {quizQuestions.length}</span>
-            <div className="flex-1 bg-muted rounded-full h-2">
+          <div className="flex items-center space-x-3 bg-muted/30 rounded-xl p-4">
+            <span className="text-sm font-bold text-primary">Question {currentQuestion + 1} of {quizQuestions.length} 🎯</span>
+            <div className="flex-1 bg-muted rounded-full h-3 overflow-hidden">
               <div 
-                className="h-2 rounded-full progress-glow transition-all duration-300"
+                className="h-3 rounded-full progress-glow transition-all duration-500 ease-out"
                 style={{ width: `${((currentQuestion + 1) / quizQuestions.length) * 100}%` }}
               />
             </div>
+            <span className="text-xs font-medium text-muted-foreground">{Math.round(((currentQuestion + 1) / quizQuestions.length) * 100)}%</span>
           </div>
 
           {/* Question */}
           <Card className="border-primary/20">
             <CardContent className="p-6">
-              <h3 className="text-lg font-semibold mb-6 text-center">
-                {question.question}
+              <h3 className="text-xl font-bold mb-6 text-center bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent animate-pulse-soft">
+                🤔 {question.question}
               </h3>
 
               <div className="grid grid-cols-1 gap-3">
@@ -116,16 +118,16 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
                     key={option.id}
                     onClick={() => !showResult && handleAnswerSelect(option.id)}
                     disabled={showResult}
-                    className={`p-4 text-left rounded-lg border-2 transition-all duration-300 ${
+                    className={`p-4 text-left rounded-xl border-2 transition-all duration-300 hover:scale-102 ${
                       showResult
                         ? option.correct
-                          ? 'border-green-500 bg-green-50 text-green-800'
+                          ? 'border-green-500 bg-gradient-to-r from-green-50 to-green-100 text-green-800 animate-pulse-soft shadow-lg'
                           : selectedAnswer === option.id && !option.correct
-                          ? 'border-red-500 bg-red-50 text-red-800'
-                          : 'border-muted bg-muted/30 text-muted-foreground'
+                          ? 'border-red-500 bg-gradient-to-r from-red-50 to-red-100 text-red-800'
+                          : 'border-muted bg-muted/20 text-muted-foreground'
                         : selectedAnswer === option.id
-                        ? 'border-primary bg-primary/10 text-primary font-semibold transform scale-105'
-                        : 'border-muted hover:border-primary/50 hover:bg-primary/5'
+                        ? 'border-primary bg-gradient-to-r from-primary/10 to-secondary/10 text-primary font-semibold transform scale-105 shadow-lg'
+                        : 'border-muted/40 hover:border-primary/50 hover:bg-primary/5 hover:shadow-md'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -148,25 +150,32 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
 
               {/* Result Feedback */}
               {showResult && (
-                <div className={`mt-6 p-4 rounded-lg text-center ${
-                  isCorrect ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'
+                <div className={`mt-6 p-6 rounded-xl text-center border-2 transition-all duration-500 ${
+                  isCorrect 
+                    ? 'bg-gradient-to-r from-green-50 via-green-100 to-emerald-50 border-green-300 animate-pulse-soft shadow-lg' 
+                    : 'bg-gradient-to-r from-red-50 via-red-100 to-pink-50 border-red-300'
                 }`}>
-                  <div className="flex items-center justify-center mb-2">
+                  <div className="flex items-center justify-center mb-3">
                     {isCorrect ? (
-                      <CheckCircle className="w-8 h-8 text-green-600 mr-2" />
+                      <div className="flex items-center">
+                        <CheckCircle className="w-10 h-10 text-green-600 mr-3 animate-bounce-gentle" />
+                        <span className="text-2xl font-bold text-green-800">
+                          🎉 AWESOME! 🌟
+                        </span>
+                      </div>
                     ) : (
-                      <XCircle className="w-8 h-8 text-red-600 mr-2" />
+                      <div className="flex items-center">
+                        <XCircle className="w-10 h-10 text-red-600 mr-3" />
+                        <span className="text-2xl font-bold text-red-800">
+                          😔 Not quite!
+                        </span>
+                      </div>
                     )}
-                    <span className={`text-lg font-semibold ${
-                      isCorrect ? 'text-green-800' : 'text-red-800'
-                    }`}>
-                      {isCorrect ? 'Correct! 🎉' : 'Incorrect! 😔'}
-                    </span>
                   </div>
-                  <p className={`text-sm ${isCorrect ? 'text-green-700' : 'text-red-700'}`}>
+                  <p className={`text-lg font-medium ${isCorrect ? 'text-green-700' : 'text-red-700'}`}>
                     {isCorrect 
-                      ? 'Great job! You earned 5 eco-points.' 
-                      : 'Don\'t worry, keep learning! Review the lesson and try again.'
+                      ? '🏆 Perfect! You earned 5 eco-points! Keep up the amazing work! 💪' 
+                      : '💡 Don\'t worry! Every mistake is a learning opportunity. Review and try again! 🌱'
                     }
                   </p>
                 </div>
@@ -176,24 +185,24 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
 
           {/* Action Buttons */}
           <div className="flex justify-between">
-            <Button variant="outline" onClick={handleClose}>
-              Close Quiz
+            <Button variant="outline" onClick={handleClose} className="hover:scale-105 transition-all duration-300">
+              ❌ Close Quiz
             </Button>
-            <div className="space-x-2">
+            <div className="space-x-3">
               {!showResult ? (
                 <Button 
                   onClick={handleSubmit}
                   disabled={!selectedAnswer}
-                  className="btn-eco"
+                  className="btn-playful disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  Submit Answer
+                  ✅ Submit Answer
                 </Button>
               ) : (
                 <Button 
                   onClick={handleNext}
                   className="btn-eco"
                 >
-                  {currentQuestion < quizQuestions.length - 1 ? 'Next Question' : 'Complete Quiz'}
+                  {currentQuestion < quizQuestions.length - 1 ? '➡️ Next Question' : '🏁 Complete Quiz!'}
                 </Button>
               )}
             </div>

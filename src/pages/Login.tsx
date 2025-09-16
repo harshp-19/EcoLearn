@@ -113,13 +113,13 @@ const Login = () => {
             
             <Button 
               type="submit" 
-              className={`w-full py-3 font-semibold text-lg transition-all duration-300 transform hover:scale-105 ${
+              className={`w-full py-4 font-bold text-lg transition-all duration-300 transform hover:scale-105 active:scale-95 ${
                 role === 'student' 
-                  ? 'eco-gradient shadow-lg hover:shadow-xl' 
-                  : 'forest-gradient shadow-lg hover:shadow-xl'
+                  ? 'btn-playful' 
+                  : 'btn-eco'
               }`}
             >
-              Login as {role === 'student' ? 'Student' : 'Teacher'}
+              🚀 Start Learning as {role === 'student' ? 'Student 🎓' : 'Teacher 👩‍🏫'}
             </Button>
           </form>
           

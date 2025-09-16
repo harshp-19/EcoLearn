@@ -141,29 +141,83 @@
 /* Custom Component Classes */
 @layer components {
   .glass-card {
-    @apply backdrop-blur-lg border border-white/20;
+    @apply backdrop-blur-lg border border-white/20 transition-all duration-300 hover:shadow-xl;
     background: var(--glass-bg);
     box-shadow: var(--shadow-card);
   }
 
+  .glass-card:hover {
+    transform: translateY(-2px);
+  }
+
   .btn-eco {
-    @apply px-6 py-3 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105;
+    @apply px-6 py-3 rounded-xl font-semibold transition-all duration-300 transform hover:scale-110 active:scale-95;
     background: var(--gradient-eco);
     color: hsl(var(--primary-foreground));
     box-shadow: var(--shadow-eco);
+    position: relative;
+    overflow: hidden;
   }
 
   .btn-eco:hover {
     box-shadow: var(--shadow-glow);
   }
 
+  .btn-eco:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s ease;
+  }
+
+  .btn-eco:hover:before {
+    left: 100%;
+  }
+
+  .btn-playful {
+    @apply px-8 py-4 rounded-2xl font-bold text-lg transition-all duration-300 transform hover:scale-110 active:scale-95 hover:rotate-1;
+    background: linear-gradient(135deg, #ff6b6b, #ffd93d, #6bcf7f);
+    color: white;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    animation: rainbow-glow 3s ease-in-out infinite;
+  }
+
+  .btn-playful:hover {
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+  }
+
   .progress-glow {
     background: var(--gradient-eco);
     box-shadow: 0 0 20px hsl(var(--primary-glow) / 0.5);
+    animation: progress-pulse 2s ease-in-out infinite;
+  }
+
+  .celebration {
+    animation: celebration 0.6s ease-out;
+  }
+
+  .points-popup {
+    animation: pointsPopup 1s ease-out forwards;
+  }
+
+  .badge-unlock {
+    animation: badgeUnlock 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+
+  .leaderboard-highlight {
+    animation: leaderboardHighlight 2s ease-in-out infinite;
   }
 
   .animate-float {
     animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-bounce-gentle {
+    animation: bounceGentle 2s ease-in-out infinite;
   }
 
   .animate-pulse-soft {
@@ -172,6 +226,10 @@
 
   .animate-slide-up {
     animation: slideUp 0.5s ease-out;
+  }
+
+  .animate-wiggle {
+    animation: wiggle 1s ease-in-out;
   }
 
   .eco-gradient {
@@ -185,6 +243,20 @@
   .forest-gradient {
     background: var(--gradient-forest);
   }
+
+  .rainbow-gradient {
+    background: linear-gradient(45deg, #ff6b6b, #ffd93d, #6bcf7f, #4ecdc4, #45b7d1);
+    background-size: 400% 400%;
+    animation: rainbow-shift 3s ease infinite;
+  }
+
+  .sparkle:after {
+    content: '✨';
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    animation: sparkle 2s ease-in-out infinite;
+  }
 }
 
 /* Custom Animations */
@@ -194,6 +266,15 @@
   }
   50% { 
     transform: translateY(-10px);
+  }
+}
+
+@keyframes bounceGentle {
+  0%, 100% { 
+    transform: translateY(0px);
+  }
+  50% { 
+    transform: translateY(-5px);
   }
 }
 
@@ -216,6 +297,119 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes celebration {
+  0% { 
+    transform: scale(1) rotate(0deg);
+  }
+  25% { 
+    transform: scale(1.1) rotate(-5deg);
+  }
+  50% { 
+    transform: scale(1.2) rotate(5deg);
+  }
+  75% { 
+    transform: scale(1.1) rotate(-2deg);
+  }
+  100% { 
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes pointsPopup {
+  0% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-30px) scale(1);
+  }
+}
+
+@keyframes badgeUnlock {
+  0% {
+    opacity: 0;
+    transform: scale(0) rotate(-180deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2) rotate(0deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes leaderboardHighlight {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(34, 197, 94, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(34, 197, 94, 0.6);
+  }
+}
+
+@keyframes wiggle {
+  0%, 7%, 14%, 21%, 28%, 35%, 42%, 49%, 56%, 63%, 70%, 77%, 84%, 91%, 98%, 100% {
+    transform: rotate(0deg);
+  }
+  2%, 9%, 16%, 23%, 30%, 37%, 44%, 51%, 58%, 65%, 72%, 79%, 86%, 93% {
+    transform: rotate(1deg);
+  }
+  4%, 11%, 18%, 25%, 32%, 39%, 46%, 53%, 60%, 67%, 74%, 81%, 88%, 95% {
+    transform: rotate(-1deg);
+  }
+}
+
+@keyframes rainbow-glow {
+  0%, 100% {
+    box-shadow: 0 0 20px #ff6b6b;
+  }
+  33% {
+    box-shadow: 0 0 20px #ffd93d;
+  }
+  66% {
+    box-shadow: 0 0 20px #6bcf7f;
+  }
+}
+
+@keyframes rainbow-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes progress-pulse {
+  0%, 100% {
+    box-shadow: 0 0 10px hsl(var(--primary-glow) / 0.3);
+  }
+  50% {
+    box-shadow: 0 0 25px hsl(var(--primary-glow) / 0.8);
+  }
+}
+
+@keyframes sparkle {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1) rotate(180deg);
   }
 }
 
