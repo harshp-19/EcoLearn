@@ -1,42 +1,74 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* EcoLearn Design System - Professional Environmental Learning Platform */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Core Environmental Color Palette */
+    --background: 210 20% 98%;
+    --foreground: 160 10% 15%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 160 10% 15%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 160 10% 15%;
 
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
+    /* Nature-inspired Primary Colors */
+    --primary: 142 71% 45%;        /* Forest Green #16a34a */
+    --primary-foreground: 0 0% 98%;
+    --primary-light: 142 71% 55%;
+    --primary-glow: 142 71% 65%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 168 76% 42%;      /* Teal #0f766e */
+    --secondary-foreground: 0 0% 98%;
+    --secondary-light: 168 76% 52%;
 
-    --muted: 210 40% 96.1%;
+    --accent: 199 89% 48%;         /* Sky Blue #0ea5e9 */
+    --accent-foreground: 0 0% 98%;
+    --accent-light: 199 89% 58%;
+
+    /* Supporting Colors */
+    --muted: 210 40% 96%;
     --muted-foreground: 215.4 16.3% 46.9%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --success: 120 60% 50%;
+    --success-foreground: 0 0% 98%;
+    
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 98%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --border: 214 31% 91%;
+    --input: 214 31% 91%;
+    --ring: 142 71% 45%;
 
-    --radius: 0.5rem;
+    --radius: 0.75rem;
+
+    /* Custom Gradients */
+    --gradient-eco: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)));
+    --gradient-sky: linear-gradient(135deg, hsl(var(--accent)), hsl(var(--primary-light)));
+    --gradient-forest: linear-gradient(135deg, hsl(var(--secondary)), hsl(var(--primary)));
+    --gradient-subtle: linear-gradient(180deg, hsl(var(--background)), hsl(210 20% 94%));
+    
+    /* Glass Effects */
+    --glass-bg: hsla(0, 0%, 100%, 0.25);
+    --glass-border: hsla(0, 0%, 100%, 0.18);
+    
+    /* Shadows */
+    --shadow-eco: 0 10px 30px -10px hsl(var(--primary) / 0.3);
+    --shadow-glow: 0 0 40px hsl(var(--primary-glow) / 0.4);
+    --shadow-card: 0 4px 6px -1px hsl(220 13% 69% / 0.1), 0 2px 4px -1px hsl(220 13% 69% / 0.06);
+
+    /* Animations */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-bounce: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 
     --sidebar-background: 0 0% 98%;
 
@@ -101,5 +133,103 @@ All colors MUST be HSL.
 
   body {
     @apply bg-background text-foreground;
+    background: var(--gradient-subtle);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
+}
+
+/* Custom Component Classes */
+@layer components {
+  .glass-card {
+    @apply backdrop-blur-lg border border-white/20;
+    background: var(--glass-bg);
+    box-shadow: var(--shadow-card);
+  }
+
+  .btn-eco {
+    @apply px-6 py-3 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105;
+    background: var(--gradient-eco);
+    color: hsl(var(--primary-foreground));
+    box-shadow: var(--shadow-eco);
+  }
+
+  .btn-eco:hover {
+    box-shadow: var(--shadow-glow);
+  }
+
+  .progress-glow {
+    background: var(--gradient-eco);
+    box-shadow: 0 0 20px hsl(var(--primary-glow) / 0.5);
+  }
+
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .animate-pulse-soft {
+    animation: pulse-soft 2s ease-in-out infinite;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.5s ease-out;
+  }
+
+  .eco-gradient {
+    background: var(--gradient-eco);
+  }
+
+  .sky-gradient {
+    background: var(--gradient-sky);
+  }
+
+  .forest-gradient {
+    background: var(--gradient-forest);
+  }
+}
+
+/* Custom Animations */
+@keyframes float {
+  0%, 100% { 
+    transform: translateY(0px);
+  }
+  50% { 
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { 
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% { 
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: 200px 0;
+  }
+}
+
+.shimmer {
+  animation: shimmer 2s infinite linear;
+  background: linear-gradient(90deg, transparent, hsl(var(--primary-light) / 0.3), transparent);
+  background-size: 200px 100%;
 }

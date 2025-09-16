@@ -1,0 +1,135 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { BookOpen, Leaf, Users, GraduationCap } from 'lucide-react';
+import heroBackground from '@/assets/hero-background.jpg';
+import ecoLearnLogo from '@/assets/ecolearn-logo.png';
+
+const Login = () => {
+  const [role, setRole] = useState<'student' | 'teacher'>('student');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const navigate = useNavigate();
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Simple frontend-only authentication simulation
+    if (email && password) {
+      if (role === 'student') {
+        navigate('/student');
+      } else {
+        navigate('/teacher');
+      }
+    }
+  };
+
+  return (
+    <div 
+      className="min-h-screen flex items-center justify-center p-4 relative"
+      style={{
+        backgroundImage: `linear-gradient(rgba(22, 163, 74, 0.1), rgba(15, 118, 110, 0.2)), url(${heroBackground})`,
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+      }}
+    >
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-20 left-10 animate-float">
+          <Leaf className="w-8 h-8 text-green-400 opacity-60" />
+        </div>
+        <div className="absolute top-32 right-20 animate-float" style={{ animationDelay: '2s' }}>
+          <BookOpen className="w-6 h-6 text-teal-400 opacity-60" />
+        </div>
+        <div className="absolute bottom-20 left-20 animate-float" style={{ animationDelay: '4s' }}>
+          <Users className="w-7 h-7 text-blue-400 opacity-60" />
+        </div>
+      </div>
+
+      <Card className="glass-card w-full max-w-md animate-slide-up">
+        <CardHeader className="text-center pb-2">
+          <div className="flex items-center justify-center mb-4">
+            <img src={ecoLearnLogo} alt="EcoLearn" className="w-16 h-16 mr-3" />
+            <div>
+              <h1 className="text-3xl font-bold eco-gradient bg-clip-text text-transparent">
+                EcoLearn
+              </h1>
+              <p className="text-sm text-muted-foreground">Gamified Environmental Learning</p>
+            </div>
+          </div>
+          
+          {/* Role Selection Toggle */}
+          <div className="flex rounded-xl p-1 bg-muted/50 backdrop-blur-sm">
+            <button
+              type="button"
+              onClick={() => setRole('student')}
+              className={`flex-1 flex items-center justify-center px-4 py-3 rounded-lg font-medium transition-all duration-300 ${
+                role === 'student'
+                  ? 'bg-primary text-primary-foreground shadow-lg transform scale-105'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <GraduationCap className="w-4 h-4 mr-2" />
+              Student
+            </button>
+            <button
+              type="button"
+              onClick={() => setRole('teacher')}
+              className={`flex-1 flex items-center justify-center px-4 py-3 rounded-lg font-medium transition-all duration-300 ${
+                role === 'teacher'
+                  ? 'bg-secondary text-secondary-foreground shadow-lg transform scale-105'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <Users className="w-4 h-4 mr-2" />
+              Teacher
+            </button>
+          </div>
+        </CardHeader>
+
+        <CardContent className="space-y-4">
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div className="space-y-2">
+              <Input
+                type="email"
+                placeholder="Email address"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="bg-white/50 backdrop-blur-sm border-white/20 focus:border-primary/50 transition-all duration-300"
+                required
+              />
+            </div>
+            <div className="space-y-2">
+              <Input
+                type="password"
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="bg-white/50 backdrop-blur-sm border-white/20 focus:border-primary/50 transition-all duration-300"
+                required
+              />
+            </div>
+            
+            <Button 
+              type="submit" 
+              className={`w-full py-3 font-semibold text-lg transition-all duration-300 transform hover:scale-105 ${
+                role === 'student' 
+                  ? 'eco-gradient shadow-lg hover:shadow-xl' 
+                  : 'forest-gradient shadow-lg hover:shadow-xl'
+              }`}
+            >
+              Login as {role === 'student' ? 'Student' : 'Teacher'}
+            </Button>
+          </form>
+          
+          <div className="text-center text-sm text-muted-foreground">
+            <p>Demo credentials: any email/password combination works</p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
+
+export default Login;
