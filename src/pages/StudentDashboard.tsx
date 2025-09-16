@@ -17,7 +17,7 @@ import {
   LogOut
 } from 'lucide-react';
 import ecoLearnLogo from '@/assets/ecolearn-logo.png';
-import lessonPoster from '@/assets/lesson-poster.jpg';
+import lessonPoster from '@/assets/plastic-lesson-poster.jpg';
 import studentAvatar from '@/assets/student-avatar.jpg';
 import { QuizModal } from '@/components/QuizModal';
 import { ChallengeUploadModal } from '@/components/ChallengeUploadModal';
@@ -148,7 +148,7 @@ const StudentDashboard = () => {
             <CardHeader>
               <CardTitle className="flex items-center">
                 <Play className="w-5 h-5 mr-2 text-primary" />
-                Today's Lesson: Tree Planting Fundamentals
+                Today's Lesson: Plastic Pollution & Alternatives
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -164,7 +164,7 @@ const StudentDashboard = () => {
                     className="bg-white/90 text-primary hover:bg-white transform hover:scale-105 transition-all duration-300"
                   >
                     <Play className="w-6 h-6 mr-2" />
-                    Watch Lesson (8:42)
+                    Watch Lesson (2:40)
                   </Button>
                 </div>
               </div>

@@ -19,11 +19,11 @@ export const ChallengeUploadModal = ({ isOpen, onClose, onUpload }: ChallengeUpl
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const challenges = [
-    { id: 1, title: 'Plant a Tree', description: 'Plant a seedling and show it growing', points: 20 },
-    { id: 2, title: 'Recycling Action', description: 'Sort recyclables or create something from waste', points: 15 },
-    { id: 3, title: 'Water Conservation', description: 'Demonstrate water-saving techniques', points: 15 },
-    { id: 4, title: 'Energy Saving', description: 'Show renewable energy or conservation efforts', points: 18 },
-    { id: 5, title: 'Wildlife Protection', description: 'Help local wildlife or create habitat', points: 22 }
+    { id: 1, title: 'Say No to Plastic Bag', description: 'Use a cloth bag for shopping and show your eco-choice', points: 20 },
+    { id: 2, title: 'Plastic-Free Day', description: 'Avoid all single-use plastics for a day and document it', points: 25 },
+    { id: 3, title: 'Steel Bottle Switch', description: 'Replace plastic bottle with reusable steel bottle', points: 15 },
+    { id: 4, title: 'Proper Waste Sorting', description: 'Sort plastic waste correctly for recycling', points: 18 },
+    { id: 5, title: 'Create Plastic Alternative', description: 'Make or find creative alternatives to plastic items', points: 22 }
   ];
 
   const handleDrag = (e: React.DragEvent) => {
@@ -98,7 +98,7 @@ export const ChallengeUploadModal = ({ isOpen, onClose, onUpload }: ChallengeUpl
         <DialogHeader>
           <DialogTitle className="flex items-center text-xl">
             <Camera className="w-6 h-6 mr-2 text-secondary" />
-            Submit Environmental Challenge
+            Submit Plastic-Free Challenge
           </DialogTitle>
         </DialogHeader>
 
@@ -187,7 +187,7 @@ export const ChallengeUploadModal = ({ isOpen, onClose, onUpload }: ChallengeUpl
           <div>
             <h3 className="font-semibold mb-3">Describe Your Action</h3>
             <Textarea
-              placeholder="Tell us about your environmental action... What challenge did you complete? How did it help the environment?"
+              placeholder="Tell us about your plastic-free action... Which plastic item did you avoid? How did you use alternatives instead?"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="min-h-24 bg-white/50 backdrop-blur-sm border-white/20 focus:border-secondary/50"

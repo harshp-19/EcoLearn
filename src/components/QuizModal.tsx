@@ -12,30 +12,30 @@ interface QuizModalProps {
 
 const quizQuestions = [
   {
-    question: "Which of these is NOT a benefit of trees?",
+    question: "Which of these is eco-friendly?",
     options: [
-      { id: 'A', text: 'Produce oxygen', correct: false },
-      { id: 'B', text: 'Absorb carbon dioxide', correct: false },
-      { id: 'C', text: 'Increase air pollution', correct: true },
-      { id: 'D', text: 'Provide wildlife habitat', correct: false }
+      { id: 'A', text: 'Plastic bag', correct: false },
+      { id: 'B', text: 'Cloth bag', correct: true },
+      { id: 'C', text: 'Throwing bottle in street', correct: false },
+      { id: 'D', text: 'Single-use plastic bottle', correct: false }
     ]
   },
   {
-    question: "What percentage of Earth's oxygen is produced by trees?",
+    question: "What are microplastics?",
     options: [
-      { id: 'A', text: 'About 28%', correct: true },
-      { id: 'B', text: 'About 50%', correct: false },
-      { id: 'C', text: 'About 75%', correct: false },
-      { id: 'D', text: 'About 90%', correct: false }
+      { id: 'A', text: 'Very small plastic pieces that pollute water and food', correct: true },
+      { id: 'B', text: 'New type of biodegradable plastic', correct: false },
+      { id: 'C', text: 'Plastic that helps the environment', correct: false },
+      { id: 'D', text: 'Plastic made from plants only', correct: false }
     ]
   },
   {
-    question: "How long can a mature oak tree live?",
+    question: "Which animals are most harmed by ocean plastic pollution?",
     options: [
-      { id: 'A', text: '50-100 years', correct: false },
-      { id: 'B', text: '200-300 years', correct: false },
-      { id: 'C', text: '500-1000+ years', correct: true },
-      { id: 'D', text: '100-150 years', correct: false }
+      { id: 'A', text: 'Land animals only', correct: false },
+      { id: 'B', text: 'Birds that fly high', correct: false },
+      { id: 'C', text: 'Sea turtles, fish, and marine mammals', correct: true },
+      { id: 'D', text: 'Domestic pets', correct: false }
     ]
   }
 ];
@@ -87,7 +87,7 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
         <DialogHeader>
           <DialogTitle className="flex items-center text-xl">
             <Target className="w-6 h-6 mr-2 text-primary" />
-            Environmental Knowledge Quiz
+            Plastic Pollution Knowledge Quiz
           </DialogTitle>
         </DialogHeader>
 
