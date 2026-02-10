@@ -87,7 +87,7 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="glass-card max-w-2xl">
+      <DialogContent className="bg-background max-w-2xl" onPointerDownOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="flex items-center text-2xl font-bold">
             <Target className="w-7 h-7 mr-3 text-primary animate-bounce-gentle" />
@@ -197,14 +197,14 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
                 <Button 
                   onClick={handleSubmit}
                   disabled={!selectedAnswer}
-                  className="btn-playful disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   ✅ Submit Answer
                 </Button>
               ) : (
                 <Button 
                   onClick={handleNext}
-                  className="btn-eco"
+                  className="bg-secondary text-secondary-foreground hover:bg-secondary/90"
                 >
                   {currentQuestion < quizQuestions.length - 1 ? '➡️ Next Question' : '🏁 Complete Quiz!'}
                 </Button>
