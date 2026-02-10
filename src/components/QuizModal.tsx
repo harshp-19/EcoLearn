@@ -45,6 +45,7 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [showResult, setShowResult] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
+  const [correctCount, setCorrectCount] = useState(0);
 
   const question = quizQuestions[currentQuestion];
 
@@ -55,6 +56,7 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
   const handleSubmit = () => {
     const correct = question.options.find(opt => opt.id === selectedAnswer)?.correct || false;
     setIsCorrect(correct);
+    if (correct) setCorrectCount(prev => prev + 1);
     setShowResult(true);
   };
 
@@ -64,7 +66,8 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
       setSelectedAnswer(null);
       setShowResult(false);
     } else {
-      onComplete(isCorrect);
+      const passed = correctCount >= Math.ceil(quizQuestions.length / 2);
+      onComplete(passed);
       handleReset();
     }
   };
@@ -74,6 +77,7 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
     setSelectedAnswer(null);
     setShowResult(false);
     setIsCorrect(false);
+    setCorrectCount(0);
   };
 
   const handleClose = () => {
