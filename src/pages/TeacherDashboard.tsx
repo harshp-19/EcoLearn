@@ -33,7 +33,7 @@ const TeacherDashboard = () => {
   const [submissions, setSubmissions] = useState<Submission[]>([
     {
       id: 1,
-      studentName: 'Alex Chen',
+      studentName: 'Arjun',
       task: 'Plant a Tree Challenge',
       imageUrl: studentAvatar,
       submittedAt: '2 hours ago',
@@ -41,7 +41,7 @@ const TeacherDashboard = () => {
     },
     {
       id: 2,
-      studentName: 'Maria Garcia',
+      studentName: 'Jiya',
       task: 'Recycling Project',
       imageUrl: studentAvatar,
       submittedAt: '4 hours ago',
@@ -49,7 +49,7 @@ const TeacherDashboard = () => {
     },
     {
       id: 3,
-      studentName: 'David Kim',
+      studentName: 'Rohan',
       task: 'Water Conservation',
       imageUrl: studentAvatar,
       submittedAt: '1 day ago',
@@ -134,7 +134,7 @@ const TeacherDashboard = () => {
           <div className="flex items-center space-x-6">
             <div className="flex items-center space-x-4">
               <div className="text-right hidden md:block">
-                <p className="font-semibold">Ms. Johnson</p>
+                <p className="font-semibold">Ms. Neha</p>
                 <p className="text-sm text-muted-foreground">Environmental Science</p>
               </div>
               <img 
@@ -275,21 +275,21 @@ const TeacherDashboard = () => {
                 <div className="flex items-center space-x-3 p-3 bg-green-50 rounded-lg border border-green-200">
                   <CheckCircle className="w-5 h-5 text-green-600" />
                   <div>
-                    <p className="font-medium">Alex Chen completed "Tree Planting Quiz"</p>
+                    <p className="font-medium">Arjun completed "Plastic Pollution Quiz"</p>
                     <p className="text-sm text-muted-foreground">Earned 5 eco-points • 30 minutes ago</p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
                   <Award className="w-5 h-5 text-blue-600" />
                   <div>
-                    <p className="font-medium">Maria Garcia unlocked "Quiz Expert" badge</p>
+                    <p className="font-medium">Jiya unlocked "Quiz Expert" badge</p>
                     <p className="text-sm text-muted-foreground">Completed 5 quizzes • 1 hour ago</p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg border border-purple-200">
                   <Target className="w-5 h-5 text-purple-600" />
                   <div>
-                    <p className="font-medium">David Kim submitted recycling challenge</p>
+                    <p className="font-medium">Rohan submitted recycling challenge</p>
                     <p className="text-sm text-muted-foreground">Awaiting approval • 2 hours ago</p>
                   </div>
                 </div>
@@ -371,10 +371,10 @@ const TeacherDashboard = () => {
             <CardContent>
               <div className="space-y-2">
                 {[
-                  { name: 'Alex Chen', points: 245, badge: '🥇' },
-                  { name: 'Maria Garcia', points: 189, badge: '🥈' },
-                  { name: 'Sarah Kim', points: 156, badge: '🥉' },
-                  { name: 'David Johnson', points: 134, badge: '🏆' }
+                  { name: 'Arjun', points: 245, badge: '🥇' },
+                  { name: 'Jiya', points: 189, badge: '🥈' },
+                  { name: 'Riya', points: 156, badge: '🥉' },
+                  { name: 'Rohan', points: 134, badge: '🏆' }
                 ].map((student, index) => (
                   <div key={index} className="flex items-center justify-between p-2 bg-white/30 rounded-lg">
                     <div className="flex items-center space-x-2">

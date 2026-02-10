@@ -42,11 +42,11 @@ const StudentDashboard = () => {
   const [showCelebration, setShowCelebration] = useState(false);
 
   const leaderboard: Student[] = [
-    { id: 1, name: 'Alex Chen', points: 245 },
-    { id: 2, name: 'Maria Garcia', points: 189 },
+    { id: 1, name: 'Arjun', points: 245 },
+    { id: 2, name: 'Jiya', points: 189 },
     { id: 3, name: 'You', points: ecoPoints },
-    { id: 4, name: 'David Kim', points: 76 },
-    { id: 5, name: 'Sarah Johnson', points: 52 }
+    { id: 4, name: 'Rohan', points: 76 },
+    { id: 5, name: 'Riya', points: 52 }
   ].sort((a, b) => b.points - a.points);
 
   const getProgressLevel = (points: number) => {
@@ -134,7 +134,7 @@ const StudentDashboard = () => {
                 className="w-10 h-10 rounded-full border-2 border-primary/20"
               />
               <div className="hidden md:block">
-                <p className="font-semibold">Alex Student</p>
+                <p className="font-semibold">Aarav</p>
                 <p className="text-sm text-muted-foreground">Level: {currentLevel.name}</p>
               </div>
             </div>
