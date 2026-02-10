@@ -200,14 +200,14 @@ const StudentDashboard = () => {
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button 
                   onClick={() => setShowQuizModal(true)}
-                  className="flex-1 btn-playful relative sparkle"
+                  className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
                 >
-                  <Target className="w-5 h-5 mr-2 animate-bounce-gentle" />
+                  <Target className="w-5 h-5 mr-2" />
                   🎯 Take Quiz (+5 pts)
                 </Button>
                 <Button 
                   onClick={() => setShowUploadModal(true)}
-                  className="flex-1 btn-eco hover:rotate-1 transform transition-all duration-300"
+                  className="flex-1 bg-secondary text-secondary-foreground hover:bg-secondary/90"
                 >
                   <Upload className="w-4 h-4 mr-2" />
                   📸 Upload Challenge

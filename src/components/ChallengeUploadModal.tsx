@@ -94,7 +94,7 @@ export const ChallengeUploadModal = ({ isOpen, onClose, onUpload }: ChallengeUpl
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="glass-card max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="bg-background max-w-3xl max-h-[90vh] overflow-y-auto" onPointerDownOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="flex items-center text-2xl font-bold">
             <Camera className="w-7 h-7 mr-3 text-secondary animate-bounce-gentle" />
@@ -203,7 +203,7 @@ export const ChallengeUploadModal = ({ isOpen, onClose, onUpload }: ChallengeUpl
             <Button 
               onClick={handleSubmit}
               disabled={!selectedFile || !description.trim()}
-              className="btn-playful disabled:opacity-50 disabled:cursor-not-allowed relative sparkle"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Upload className="w-5 h-5 mr-2" />
               🚀 Submit Challenge!
