@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import ecoLearnLogo from '@/assets/ecolearn-logo.png';
 import lessonPoster from '@/assets/plastic-lesson-poster.jpg';
+import lessonVideo from '@/assets/lesson-video.mp4';
 import studentAvatar from '@/assets/student-avatar.jpg';
 import { QuizModal } from '@/components/QuizModal';
 import { ChallengeUploadModal } from '@/components/ChallengeUploadModal';
@@ -35,6 +36,7 @@ const StudentDashboard = () => {
   const [ecoPoints, setEcoPoints] = useState(85);
   const [showQuizModal, setShowQuizModal] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [badges, setBadges] = useState(['🌱 First Steps', '🧠 Quiz Master']);
   const [completedQuizzes, setCompletedQuizzes] = useState(3);
   const [approvedChallenges, setApprovedChallenges] = useState(2);
@@ -164,21 +166,35 @@ const StudentDashboard = () => {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="relative mb-4">
-                <img 
-                  src={lessonPoster} 
-                  alt="Lesson thumbnail"
-                  className="w-full h-64 object-cover rounded-lg"
-                />
-                <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-lg">
-                  <Button 
-                    size="lg" 
-                    className="bg-white/90 text-primary hover:bg-white transform hover:scale-105 transition-all duration-300"
-                  >
-                    <Play className="w-6 h-6 mr-2" />
-                    Watch Lesson (2:40)
-                  </Button>
-                </div>
+              <div className="relative mb-4 rounded-lg overflow-hidden bg-black">
+                {!isVideoPlaying ? (
+                  <>
+                    <img 
+                      src={lessonPoster} 
+                      alt="Lesson thumbnail"
+                      className="w-full h-64 object-cover"
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                      <Button 
+                        size="lg" 
+                        onClick={() => setIsVideoPlaying(true)}
+                        className="bg-white/90 text-primary hover:bg-white transform hover:scale-105 transition-all duration-300"
+                      >
+                        <Play className="w-6 h-6 mr-2" />
+                        Watch Lesson (2:40)
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <video
+                    src={lessonVideo}
+                    controls
+                    autoPlay
+                    playsInline
+                    className="w-full h-64 object-contain"
+                    poster={lessonPoster}
+                  />
+                )}
               </div>
               
               <div className="flex flex-col sm:flex-row gap-4">
