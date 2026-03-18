@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { CheckCircle, XCircle, Target } from 'lucide-react';
@@ -48,28 +48,37 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
   const [correctCount, setCorrectCount] = useState(0);
 
   const question = quizQuestions[currentQuestion];
+  const progress = ((currentQuestion + 1) / quizQuestions.length) * 100;
 
   const handleAnswerSelect = (optionId: string) => {
-    setSelectedAnswer(optionId);
+    if (!showResult) {
+      setSelectedAnswer(optionId);
+    }
   };
 
   const handleSubmit = () => {
-    const correct = question.options.find(opt => opt.id === selectedAnswer)?.correct || false;
+    if (!selectedAnswer) return;
+
+    const correct = question.options.find((opt) => opt.id === selectedAnswer)?.correct ?? false;
     setIsCorrect(correct);
-    if (correct) setCorrectCount(prev => prev + 1);
     setShowResult(true);
   };
 
   const handleNext = () => {
+    const updatedCorrectCount = correctCount + (isCorrect ? 1 : 0);
+
     if (currentQuestion < quizQuestions.length - 1) {
-      setCurrentQuestion(prev => prev + 1);
+      setCorrectCount(updatedCorrectCount);
+      setCurrentQuestion((prev) => prev + 1);
       setSelectedAnswer(null);
       setShowResult(false);
-    } else {
-      const passed = correctCount >= Math.ceil(quizQuestions.length / 2);
-      onComplete(passed);
-      handleReset();
+      setIsCorrect(false);
+      return;
     }
+
+    const passed = updatedCorrectCount >= Math.ceil(quizQuestions.length / 2);
+    onComplete(passed);
+    handleReset();
   };
 
   const handleReset = () => {
@@ -86,64 +95,67 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="bg-background max-w-2xl" onPointerDownOutside={(e) => e.preventDefault()}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
+      <DialogContent className="max-w-2xl bg-background" onPointerDownOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="flex items-center text-2xl font-bold">
-            <Target className="w-7 h-7 mr-3 text-primary animate-bounce-gentle" />
-            🧠 Plastic Pollution Quiz Challenge!
+            <Target className="mr-3 h-7 w-7 text-primary" />
+            Plastic Pollution Quiz
           </DialogTitle>
-          <p className="text-center text-muted-foreground mt-2">Test your eco-knowledge and earn rewards! 🌟</p>
+          <DialogDescription className="mt-2 text-center text-muted-foreground sm:text-left">
+            Test your eco-knowledge and complete all {quizQuestions.length} questions.
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6">
-          {/* Progress Bar */}
-          <div className="flex items-center space-x-3 bg-muted/30 rounded-xl p-4">
-            <span className="text-sm font-bold text-primary">Question {currentQuestion + 1} of {quizQuestions.length} 🎯</span>
-            <div className="flex-1 bg-muted rounded-full h-3 overflow-hidden">
-              <div 
-                className="h-3 rounded-full progress-glow transition-all duration-500 ease-out"
-                style={{ width: `${((currentQuestion + 1) / quizQuestions.length) * 100}%` }}
+          <div className="flex items-center space-x-3 rounded-xl bg-muted/30 p-4">
+            <span className="text-sm font-bold text-primary">
+              Question {currentQuestion + 1} of {quizQuestions.length}
+            </span>
+            <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
+              <div
+                className="h-3 rounded-full bg-primary transition-all duration-300 ease-out"
+                style={{ width: `${progress}%` }}
               />
             </div>
-            <span className="text-xs font-medium text-muted-foreground">{Math.round(((currentQuestion + 1) / quizQuestions.length) * 100)}%</span>
+            <span className="text-xs font-medium text-muted-foreground">{Math.round(progress)}%</span>
           </div>
 
-          {/* Question */}
           <Card className="border-primary/20">
             <CardContent className="p-6">
-              <h3 className="text-xl font-bold mb-6 text-center bg-gradient-to-r from-primary via-secondary to-accent bg-clip-text text-transparent animate-pulse-soft">
-                🤔 {question.question}
+              <h3 className="mb-6 text-center text-xl font-bold text-foreground">
+                {question.question}
               </h3>
 
               <div className="grid grid-cols-1 gap-3">
                 {question.options.map((option) => (
                   <button
                     key={option.id}
-                    onClick={() => !showResult && handleAnswerSelect(option.id)}
+                    type="button"
+                    onClick={() => handleAnswerSelect(option.id)}
                     disabled={showResult}
-                    className={`p-4 text-left rounded-xl border-2 transition-all duration-300 hover:scale-102 ${
+                    className={`rounded-xl border-2 p-4 text-left transition-all duration-200 ${
                       showResult
                         ? option.correct
-                          ? 'border-green-500 bg-gradient-to-r from-green-50 to-green-100 text-green-800 animate-pulse-soft shadow-lg'
-                          : selectedAnswer === option.id && !option.correct
-                          ? 'border-red-500 bg-gradient-to-r from-red-50 to-red-100 text-red-800'
+                          ? 'border-primary bg-primary/10 text-foreground'
+                          : selectedAnswer === option.id
+                          ? 'border-destructive bg-destructive/10 text-foreground'
                           : 'border-muted bg-muted/20 text-muted-foreground'
                         : selectedAnswer === option.id
-                        ? 'border-primary bg-gradient-to-r from-primary/10 to-secondary/10 text-primary font-semibold transform scale-105 shadow-lg'
-                        : 'border-muted/40 hover:border-primary/50 hover:bg-primary/5 hover:shadow-md'
+                        ? 'border-primary bg-primary/10 text-foreground'
+                        : 'border-muted/40 bg-background hover:border-primary/50 hover:bg-muted/20'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-3">
                       <span>
                         <strong>{option.id}.</strong> {option.text}
                       </span>
                       {showResult && (
                         <div>
                           {option.correct ? (
-                            <CheckCircle className="w-5 h-5 text-green-600" />
+                            <CheckCircle className="h-5 w-5 text-primary" />
                           ) : selectedAnswer === option.id ? (
-                            <XCircle className="w-5 h-5 text-red-600" />
+                            <XCircle className="h-5 w-5 text-destructive" />
                           ) : null}
                         </div>
                       )}
@@ -152,64 +164,54 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
                 ))}
               </div>
 
-              {/* Result Feedback */}
               {showResult && (
-                <div className={`mt-6 p-6 rounded-xl text-center border-2 transition-all duration-500 ${
-                  isCorrect 
-                    ? 'bg-gradient-to-r from-green-50 via-green-100 to-emerald-50 border-green-300 animate-pulse-soft shadow-lg' 
-                    : 'bg-gradient-to-r from-red-50 via-red-100 to-pink-50 border-red-300'
-                }`}>
-                  <div className="flex items-center justify-center mb-3">
+                <div
+                  className={`mt-6 rounded-xl border p-6 text-center ${
+                    isCorrect
+                      ? 'border-primary/30 bg-primary/10 text-foreground'
+                      : 'border-destructive/30 bg-destructive/10 text-foreground'
+                  }`}
+                >
+                  <div className="mb-3 flex items-center justify-center">
                     {isCorrect ? (
-                      <div className="flex items-center">
-                        <CheckCircle className="w-10 h-10 text-green-600 mr-3 animate-bounce-gentle" />
-                        <span className="text-2xl font-bold text-green-800">
-                          🎉 AWESOME! 🌟
-                        </span>
+                      <div className="flex items-center gap-3">
+                        <CheckCircle className="h-8 w-8 text-primary" />
+                        <span className="text-xl font-bold">Correct answer!</span>
                       </div>
                     ) : (
-                      <div className="flex items-center">
-                        <XCircle className="w-10 h-10 text-red-600 mr-3" />
-                        <span className="text-2xl font-bold text-red-800">
-                          😔 Not quite!
-                        </span>
+                      <div className="flex items-center gap-3">
+                        <XCircle className="h-8 w-8 text-destructive" />
+                        <span className="text-xl font-bold">Incorrect answer</span>
                       </div>
                     )}
                   </div>
-                  <p className={`text-lg font-medium ${isCorrect ? 'text-green-700' : 'text-red-700'}`}>
-                    {isCorrect 
-                      ? '🏆 Perfect! You earned 5 eco-points! Keep up the amazing work! 💪' 
-                      : '💡 Don\'t worry! Every mistake is a learning opportunity. Review and try again! 🌱'
-                    }
+                  <p className="text-sm text-muted-foreground">
+                    {isCorrect
+                      ? 'Nice work — move to the next question.'
+                      : 'Review the correct answer and continue.'}
                   </p>
                 </div>
               )}
             </CardContent>
           </Card>
 
-          {/* Action Buttons */}
-          <div className="flex justify-between">
-            <Button variant="outline" onClick={handleClose} className="hover:scale-105 transition-all duration-300">
-              ❌ Close Quiz
+          <div className="flex justify-between gap-3">
+            <Button variant="outline" onClick={handleClose}>
+              Close Quiz
             </Button>
-            <div className="space-x-3">
-              {!showResult ? (
-                <Button 
-                  onClick={handleSubmit}
-                  disabled={!selectedAnswer}
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  ✅ Submit Answer
-                </Button>
-              ) : (
-                <Button 
-                  onClick={handleNext}
-                  className="bg-secondary text-secondary-foreground hover:bg-secondary/90"
-                >
-                  {currentQuestion < quizQuestions.length - 1 ? '➡️ Next Question' : '🏁 Complete Quiz!'}
-                </Button>
-              )}
-            </div>
+            {!showResult ? (
+              <Button
+                onClick={handleSubmit}
+                disabled={!selectedAnswer}
+                className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Submit Answer
+              </Button>
+            ) : (
+              <Button onClick={handleNext} className="bg-secondary text-secondary-foreground hover:bg-secondary/90">
+                {currentQuestion < quizQuestions.length - 1 ? 'Next Question' : 'Complete Quiz'}
+              </Button>
+            )}
           </div>
         </div>
       </DialogContent>
