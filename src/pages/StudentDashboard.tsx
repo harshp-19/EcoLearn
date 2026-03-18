@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import ecoLearnLogo from '@/assets/ecolearn-logo.png';
 import lessonPoster from '@/assets/plastic-lesson-poster.jpg';
-import lessonVideo from '@/assets/lesson-video.mp4';
+
 import studentAvatar from '@/assets/student-avatar.jpg';
 import { QuizModal } from '@/components/QuizModal';
 import { ChallengeUploadModal } from '@/components/ChallengeUploadModal';
@@ -181,18 +181,20 @@ const StudentDashboard = () => {
                         className="bg-white/90 text-primary hover:bg-white transform hover:scale-105 transition-all duration-300"
                       >
                         <Play className="w-6 h-6 mr-2" />
-                        Watch Lesson (2:40)
+                        Watch Lesson (5:34)
                       </Button>
                     </div>
                   </>
                 ) : (
-                  <video
-                    src={lessonVideo}
-                    controls
-                    autoPlay
-                    playsInline
-                    className="w-full h-64 object-contain"
-                    poster={lessonPoster}
+                  <iframe
+                    width="100%"
+                    height="256"
+                    src="https://www.youtube.com/embed/ju_2NuK5O-E?autoplay=1"
+                    title="Plastic Pollution - How Humans are Turning the World into Plastic"
+                    frameBorder="0"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="w-full h-64"
                   />
                 )}
               </div>
