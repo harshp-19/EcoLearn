@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import ecoLearnLogo from '@/assets/ecolearn-logo.png';
 import lessonPoster from '@/assets/plastic-lesson-poster.jpg';
-import lessonVideo from '@/assets/lesson-video.mp4';
+
 import studentAvatar from '@/assets/student-avatar.jpg';
 import { QuizModal } from '@/components/QuizModal';
 import { ChallengeUploadModal } from '@/components/ChallengeUploadModal';
