@@ -181,7 +181,7 @@ const StudentDashboard = () => {
                         className="bg-white/90 text-primary hover:bg-white transform hover:scale-105 transition-all duration-300"
                       >
                         <Play className="w-6 h-6 mr-2" />
-                        Watch Lesson (5:34)
+                        Watch Lesson (7:28)
                       </Button>
                     </div>
                   </>

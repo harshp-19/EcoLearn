@@ -43,9 +43,9 @@ const quizQuestions = [
 export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
-  const [showResult, setShowResult] = useState(false);
+  const [answered, setAnswered] = useState(false);
   const [lastAnswerCorrect, setLastAnswerCorrect] = useState(false);
-  const [correctCount, setCorrectCount] = useState(0);
+  const [score, setScore] = useState(0);
 
   const currentQuestion = quizQuestions[currentQuestionIndex];
   const progress = ((currentQuestionIndex + 1) / quizQuestions.length) * 100;
@@ -54,45 +54,38 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
   const resetQuiz = () => {
     setCurrentQuestionIndex(0);
     setSelectedAnswer(null);
-    setShowResult(false);
+    setAnswered(false);
     setLastAnswerCorrect(false);
-    setCorrectCount(0);
+    setScore(0);
   };
 
   useEffect(() => {
-    if (isOpen) {
-      resetQuiz();
-    }
+    if (isOpen) resetQuiz();
   }, [isOpen]);
 
   const handleAnswerSelect = (optionId: string) => {
-    if (!showResult) {
-      setSelectedAnswer(optionId);
+    if (answered) return;
+
+    const isCorrectAnswer = currentQuestion.options.find((option) => option.id === optionId)?.correct ?? false;
+    setSelectedAnswer(optionId);
+    setLastAnswerCorrect(isCorrectAnswer);
+    setAnswered(true);
+
+    if (isCorrectAnswer) {
+      setScore((prev) => prev + 1);
     }
   };
 
-  const handleSubmit = () => {
-    if (!selectedAnswer) return;
-
-    const isCorrectAnswer = currentQuestion.options.find((option) => option.id === selectedAnswer)?.correct ?? false;
-    setLastAnswerCorrect(isCorrectAnswer);
-    setShowResult(true);
-  };
-
   const handleNext = () => {
-    const nextCorrectCount = correctCount + (lastAnswerCorrect ? 1 : 0);
-
     if (isLastQuestion) {
-      const passed = nextCorrectCount >= Math.ceil(quizQuestions.length / 2);
-      onComplete(passed);
+      onComplete(score >= Math.ceil(quizQuestions.length / 2));
       resetQuiz();
       return;
     }
 
-    setCorrectCount(nextCorrectCount);
     setCurrentQuestionIndex((prev) => prev + 1);
     setSelectedAnswer(null);
-    setShowResult(false);
+    setAnswered(false);
     setLastAnswerCorrect(false);
   };
 
@@ -103,11 +96,7 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent
-        className="max-w-2xl bg-background"
-        onPointerDownOutside={(e) => e.preventDefault()}
-        onEscapeKeyDown={(e) => e.preventDefault()}
-      >
+      <DialogContent className="max-w-2xl bg-background" onPointerDownOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="flex items-center text-2xl font-bold">
             <Target className="mr-3 h-7 w-7 text-primary" />
@@ -124,10 +113,7 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
               Question {currentQuestionIndex + 1} of {quizQuestions.length}
             </span>
             <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-3 rounded-full bg-primary transition-all duration-300 ease-out"
-                style={{ width: `${progress}%` }}
-              />
+              <div className="h-3 rounded-full bg-primary transition-all duration-300 ease-out" style={{ width: `${progress}%` }} />
             </div>
             <span className="text-xs font-medium text-muted-foreground">{Math.round(progress)}%</span>
           </div>
@@ -144,9 +130,9 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
                     key={`${currentQuestionIndex}-${option.id}`}
                     type="button"
                     onClick={() => handleAnswerSelect(option.id)}
-                    disabled={showResult}
+                    disabled={answered}
                     className={`rounded-xl border-2 p-4 text-left transition-colors duration-200 ${
-                      showResult
+                      answered
                         ? option.correct
                           ? 'border-primary bg-primary/10 text-foreground'
                           : selectedAnswer === option.id
@@ -161,7 +147,7 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
                       <span>
                         <strong>{option.id}.</strong> {option.text}
                       </span>
-                      {showResult && (
+                      {answered && (
                         <div>
                           {option.correct ? (
                             <CheckCircle className="h-5 w-5 text-primary" />
@@ -175,7 +161,7 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
                 ))}
               </div>
 
-              {showResult && (
+              {answered && (
                 <div
                   className={`mt-6 rounded-xl border p-6 text-center ${
                     lastAnswerCorrect
@@ -197,9 +183,7 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
                     )}
                   </div>
                   <p className="text-sm text-muted-foreground">
-                    {lastAnswerCorrect
-                      ? 'Nice work — move to the next question.'
-                      : 'Review the correct answer and continue.'}
+                    {lastAnswerCorrect ? 'Nice work — continue to the next question.' : 'Review the correct answer and continue.'}
                   </p>
                 </div>
               )}
@@ -210,24 +194,14 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
             <Button type="button" variant="outline" onClick={handleClose}>
               Close Quiz
             </Button>
-            {!showResult ? (
-              <Button
-                type="button"
-                onClick={handleSubmit}
-                disabled={!selectedAnswer}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Submit Answer
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                onClick={handleNext}
-                className="bg-secondary text-secondary-foreground hover:bg-secondary/90"
-              >
-                {isLastQuestion ? 'Complete Quiz' : 'Next Question'}
-              </Button>
-            )}
+            <Button
+              type="button"
+              onClick={handleNext}
+              disabled={!answered}
+              className="bg-secondary text-secondary-foreground hover:bg-secondary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isLastQuestion ? 'Complete Quiz' : 'Next Question'}
+            </Button>
           </div>
         </div>
       </DialogContent>
