@@ -96,7 +96,10 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent className="max-w-2xl bg-background" onPointerDownOutside={(e) => e.preventDefault()}>
+      <DialogContent
+        className="max-h-[90vh] max-w-2xl overflow-y-auto bg-background sm:max-h-[85vh]"
+        onPointerDownOutside={(e) => e.preventDefault()}
+      >
         <DialogHeader>
           <DialogTitle className="flex items-center text-2xl font-bold">
             <Target className="mr-3 h-7 w-7 text-primary" />
@@ -190,7 +193,7 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
             </CardContent>
           </Card>
 
-          <div className="flex justify-between gap-3">
+          <div className="sticky bottom-0 flex justify-between gap-3 border-t border-border/60 bg-background/95 pt-4 backdrop-blur supports-[backdrop-filter]:bg-background/80">
             <Button type="button" variant="outline" onClick={handleClose}>
               Close Quiz
             </Button>
