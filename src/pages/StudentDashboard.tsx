@@ -310,17 +310,17 @@ const StudentDashboard = () => {
                 {leaderboard.map((student, index) => (
                   <div 
                     key={student.id}
-                    className={`flex items-center justify-between p-4 rounded-xl transition-all duration-300 hover:scale-105 ${
+                    className={`flex items-center justify-between p-4 rounded-xl transition-colors duration-200 ${
                       student.name === 'You' 
-                        ? 'bg-gradient-to-r from-primary/10 to-secondary/10 border-2 border-primary/30 leaderboard-highlight transform scale-105 shadow-lg' 
-                        : 'bg-muted/20 hover:bg-muted/40 border border-muted/30'
+                        ? 'bg-primary/5 border-2 border-primary/30 shadow-sm' 
+                        : 'bg-muted/20 hover:bg-muted/30 border border-muted/30'
                     }`}
                   >
                     <div className="flex items-center space-x-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-300 hover:scale-110 ${
-                        index === 0 ? 'bg-gradient-to-r from-yellow-400 to-yellow-500 text-white animate-pulse-soft' :
-                        index === 1 ? 'bg-gradient-to-r from-gray-300 to-gray-400 text-white' :
-                        index === 2 ? 'bg-gradient-to-r from-orange-400 to-orange-500 text-white' :
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                        index === 0 ? 'bg-yellow-100 text-yellow-700' :
+                        index === 1 ? 'bg-gray-100 text-gray-600' :
+                        index === 2 ? 'bg-orange-100 text-orange-600' :
                         'bg-muted text-muted-foreground'
                       }`}>
                         {index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : index + 1}
@@ -350,7 +350,7 @@ const StudentDashboard = () => {
                     <Badge 
                       key={index}
                       variant="outline"
-                      className="justify-center p-3 bg-gradient-to-r from-primary/10 via-secondary/10 to-accent/10 border-primary/30 text-primary font-semibold text-sm hover:scale-105 transition-all duration-300 sparkle animate-pulse-soft"
+                      className="justify-center p-3 bg-primary/5 border-primary/20 text-primary font-semibold text-sm"
                     >
                       {badge}
                     </Badge>
