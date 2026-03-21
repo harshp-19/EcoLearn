@@ -30,6 +30,8 @@ interface Submission {
 
 const TeacherDashboard = () => {
   const navigate = useNavigate();
+  const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
+  const [showStudentList, setShowStudentList] = useState(false);
   const [submissions, setSubmissions] = useState<Submission[]>([
     {
       id: 1,
@@ -116,6 +118,46 @@ const TeacherDashboard = () => {
   const pendingSubmissions = submissions.filter(sub => sub.status === 'pending');
   const approvedToday = submissions.filter(sub => sub.status === 'approved').length;
 
+  const handleExportReport = () => {
+    const report = [
+      `EcoLearn Class Report`,
+      `Generated: ${new Date().toLocaleDateString()}`,
+      ``,
+      `Total Students: ${classStats.totalStudents}`,
+      `Average Points: ${classStats.averagePoints}`,
+      `Quizzes Taken: ${classStats.quizzesTaken}`,
+      `Challenges Approved: ${classStats.challengesApproved}`,
+      `Badges Awarded: ${classStats.badgesAwarded}`,
+      ``,
+      `--- Submissions ---`,
+      ...submissions.map(s => `${s.studentName} | ${s.task} | ${s.status} | ${s.submittedAt}`),
+    ].join('\n');
+    const blob = new Blob([report], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'class-report.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+    toast({ title: "📄 Report Exported!", description: "Class report has been downloaded" });
+  };
+
+  const handleFilterSubmissions = () => {
+    const order: Array<'all' | 'pending' | 'approved' | 'rejected'> = ['all', 'pending', 'approved', 'rejected'];
+    setFilterStatus(prev => {
+      const next = order[(order.indexOf(prev) + 1) % order.length];
+      toast({
+        title: `🔍 Filter: ${next.charAt(0).toUpperCase() + next.slice(1)}`,
+        description: next === 'all' ? 'Showing all submissions' : `Showing ${next} submissions only`,
+      });
+      return next;
+    });
+  };
+
+  const displayedSubmissions = filterStatus === 'all'
+    ? submissions.filter(s => s.status === 'pending')
+    : submissions.filter(s => s.status === filterStatus);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-green-50">
       {/* Header */}
@@ -178,7 +220,7 @@ const TeacherDashboard = () => {
               )}
             </CardHeader>
             <CardContent>
-              {pendingSubmissions.length === 0 ? (
+              {displayedSubmissions.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
                   <Clock className="w-12 h-12 mx-auto mb-4 opacity-50" />
                   <p>No pending submissions at the moment</p>
@@ -186,7 +228,7 @@ const TeacherDashboard = () => {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {pendingSubmissions.map((submission) => (
+                  {displayedSubmissions.map((submission) => (
                     <div 
                       key={submission.id}
                       className="flex flex-col md:flex-row items-start md:items-center justify-between p-4 bg-white/50 rounded-lg border border-white/20 hover:bg-white/70 transition-all duration-300"
@@ -312,6 +354,7 @@ const TeacherDashboard = () => {
               <Button 
                 variant="outline" 
                 className="w-full justify-start border-primary/20 hover:bg-primary/10"
+                onClick={handleExportReport}
               >
                 <FileText className="w-4 h-4 mr-2" />
                 Export Class Report
@@ -319,6 +362,7 @@ const TeacherDashboard = () => {
               <Button 
                 variant="outline" 
                 className="w-full justify-start border-secondary/20 hover:bg-secondary/10"
+                onClick={() => setShowStudentList(prev => !prev)}
               >
                 <Users className="w-4 h-4 mr-2" />
                 View All Students
@@ -326,12 +370,51 @@ const TeacherDashboard = () => {
               <Button 
                 variant="outline" 
                 className="w-full justify-start border-accent/20 hover:bg-accent/10"
+                onClick={handleFilterSubmissions}
               >
                 <Filter className="w-4 h-4 mr-2" />
-                Filter Submissions
+                Filter: {filterStatus.charAt(0).toUpperCase() + filterStatus.slice(1)}
               </Button>
             </CardContent>
           </Card>
+
+          {showStudentList && (
+            <Card className="glass-card">
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Users className="w-5 h-5 mr-2 text-secondary" />
+                  All Students
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  {[
+                    { name: 'Arjun', points: 245, quizzes: 8 },
+                    { name: 'Jiya', points: 189, quizzes: 6 },
+                    { name: 'Riya', points: 156, quizzes: 5 },
+                    { name: 'Rohan', points: 134, quizzes: 4 },
+                    { name: 'Aarav', points: 90, quizzes: 3 },
+                    { name: 'Priya', points: 78, quizzes: 3 },
+                    { name: 'Kabir', points: 65, quizzes: 2 },
+                    { name: 'Ananya', points: 52, quizzes: 2 },
+                  ].map((student, index) => (
+                    <div key={index} className="flex items-center justify-between p-3 rounded-lg bg-muted/20 border border-muted/30">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-sm font-bold text-primary">
+                          {student.name[0]}
+                        </div>
+                        <div>
+                          <p className="font-medium text-sm">{student.name}</p>
+                          <p className="text-xs text-muted-foreground">{student.quizzes} quizzes completed</p>
+                        </div>
+                      </div>
+                      <span className="font-bold text-primary text-sm">{student.points} pts</span>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Today's Summary */}
           <Card className="glass-card">
