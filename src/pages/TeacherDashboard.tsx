@@ -205,10 +205,20 @@ const TeacherDashboard = () => {
           {/* Pending Submissions */}
           <Card className="glass-card">
             <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle className="flex items-center">
-                <Clock className="w-5 h-5 mr-2 text-secondary" />
-                Pending Submissions ({pendingSubmissions.length})
-              </CardTitle>
+              <div>
+                <CardTitle className="flex items-center">
+                  <Clock className="w-5 h-5 mr-2 text-secondary" />
+                  {filterStatus === 'all' ? 'Pending' : filterStatus.charAt(0).toUpperCase() + filterStatus.slice(1)} Submissions ({displayedSubmissions.length})
+                </CardTitle>
+                {filterStatus !== 'all' && (
+                  <button
+                    onClick={() => setFilterStatus('all')}
+                    className="mt-1 text-xs text-muted-foreground hover:text-foreground underline"
+                  >
+                    Clear filter
+                  </button>
+                )}
+              </div>
               {pendingSubmissions.length > 0 && (
                 <Button 
                   onClick={handleApproveAll}
@@ -223,8 +233,8 @@ const TeacherDashboard = () => {
               {displayedSubmissions.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
                   <Clock className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                  <p>No pending submissions at the moment</p>
-                  <p className="text-sm">All caught up! 🎉</p>
+                  <p>No {filterStatus === 'all' ? 'pending' : filterStatus} submissions</p>
+                  <p className="text-sm">{filterStatus === 'all' ? 'All caught up! 🎉' : 'Try a different filter'}</p>
                 </div>
               ) : (
                 <div className="space-y-4">
