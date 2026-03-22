@@ -175,11 +175,9 @@ const TeacherDashboard = () => {
                 <p className="font-semibold">Ms. Neha</p>
                 <p className="text-sm text-muted-foreground">Environmental Science</p>
               </div>
-              <img 
-                src={studentAvatar} 
-                alt="Teacher" 
-                className="w-10 h-10 rounded-full border-2 border-secondary/20"
-              />
+              <div className="w-10 h-10 rounded-full border-2 border-secondary/20 bg-primary/10 flex items-center justify-center text-sm font-bold text-primary">
+                N
+              </div>
             </div>
             
             <Button 
