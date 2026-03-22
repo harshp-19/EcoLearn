@@ -238,11 +238,9 @@ const TeacherDashboard = () => {
                       className="flex flex-col md:flex-row items-start md:items-center justify-between p-4 bg-white/50 rounded-lg border border-white/20 hover:bg-white/70 transition-all duration-300"
                     >
                       <div className="flex items-center space-x-4 mb-4 md:mb-0">
-                        <img 
-                          src={submission.imageUrl} 
-                          alt="Submission" 
-                          className="w-16 h-16 rounded-lg object-cover border-2 border-primary/20"
-                        />
+                        <div className="w-16 h-16 rounded-lg border-2 border-primary/20 bg-primary/10 flex items-center justify-center text-xl font-bold text-primary">
+                          {submission.studentName[0]}
+                        </div>
                         <div>
                           <h4 className="font-semibold text-lg">{submission.studentName}</h4>
                           <p className="text-muted-foreground">{submission.task}</p>
