@@ -36,7 +36,6 @@ const TeacherDashboard = () => {
       id: 1,
       studentName: 'Arjun',
       task: 'Plant a Tree Challenge',
-      imageUrl: studentAvatar,
       submittedAt: '2 hours ago',
       status: 'pending'
     },
