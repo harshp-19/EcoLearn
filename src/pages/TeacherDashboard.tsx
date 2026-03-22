@@ -174,11 +174,11 @@ const TeacherDashboard = () => {
           <div className="flex items-center space-x-6">
             <div className="flex items-center space-x-4">
               <div className="text-right hidden md:block">
-                <p className="font-semibold">Ms. Neha</p>
+                <p className="font-semibold">Ms. {userName}</p>
                 <p className="text-sm text-muted-foreground">Environmental Science</p>
               </div>
               <div className="w-10 h-10 rounded-full border-2 border-secondary/20 bg-primary/10 flex items-center justify-center text-sm font-bold text-primary">
-                N
+                {userName[0]?.toUpperCase()}
               </div>
             </div>
             
