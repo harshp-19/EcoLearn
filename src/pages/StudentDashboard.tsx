@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -18,11 +18,9 @@ import {
 } from 'lucide-react';
 import ecoLearnLogo from '@/assets/ecolearn-logo.png';
 import lessonPoster from '@/assets/plastic-lesson-poster.jpg';
-
-import studentAvatar from '@/assets/student-avatar.jpg';
 import { QuizModal } from '@/components/QuizModal';
 import { ChallengeUploadModal } from '@/components/ChallengeUploadModal';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 
 interface Student {
