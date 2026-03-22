@@ -31,7 +31,8 @@ interface Student {
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
-  const [ecoPoints, setEcoPoints] = useState(85);
+  const location = useLocation();
+  const userName = (location.state as any)?.userName || 'Aarav';
   const [showQuizModal, setShowQuizModal] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
