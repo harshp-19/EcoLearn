@@ -15,7 +15,6 @@ import {
   Target
 } from 'lucide-react';
 import ecoLearnLogo from '@/assets/ecolearn-logo.png';
-import studentAvatar from '@/assets/student-avatar.jpg';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 
