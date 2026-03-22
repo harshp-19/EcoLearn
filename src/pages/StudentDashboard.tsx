@@ -308,7 +308,7 @@ const StudentDashboard = () => {
                   <div 
                     key={student.id}
                     className={`flex items-center justify-between p-4 rounded-xl transition-colors duration-200 ${
-                      student.name === 'You' 
+                      student.name === userName 
                         ? 'bg-primary/5 border-2 border-primary/30 shadow-sm' 
                         : 'bg-muted/20 hover:bg-muted/30 border border-muted/30'
                     }`}
