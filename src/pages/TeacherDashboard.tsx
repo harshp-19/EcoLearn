@@ -15,7 +15,7 @@ import {
   Target
 } from 'lucide-react';
 import ecoLearnLogo from '@/assets/ecolearn-logo.png';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 
 interface Submission {
