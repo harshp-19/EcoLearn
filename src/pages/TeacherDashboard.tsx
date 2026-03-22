@@ -15,7 +15,6 @@ import {
   Target
 } from 'lucide-react';
 import ecoLearnLogo from '@/assets/ecolearn-logo.png';
-import studentAvatar from '@/assets/student-avatar.jpg';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 
@@ -23,7 +22,7 @@ interface Submission {
   id: number;
   studentName: string;
   task: string;
-  imageUrl: string;
+  
   submittedAt: string;
   status: 'pending' | 'approved' | 'rejected';
 }
@@ -37,7 +36,6 @@ const TeacherDashboard = () => {
       id: 1,
       studentName: 'Arjun',
       task: 'Plant a Tree Challenge',
-      imageUrl: studentAvatar,
       submittedAt: '2 hours ago',
       status: 'pending'
     },
@@ -45,7 +43,6 @@ const TeacherDashboard = () => {
       id: 2,
       studentName: 'Jiya',
       task: 'Recycling Project',
-      imageUrl: studentAvatar,
       submittedAt: '4 hours ago',
       status: 'pending'
     },
@@ -53,7 +50,6 @@ const TeacherDashboard = () => {
       id: 3,
       studentName: 'Rohan',
       task: 'Water Conservation',
-      imageUrl: studentAvatar,
       submittedAt: '1 day ago',
       status: 'pending'
     }
@@ -155,7 +151,7 @@ const TeacherDashboard = () => {
   };
 
   const displayedSubmissions = filterStatus === 'all'
-    ? submissions.filter(s => s.status === 'pending')
+    ? submissions
     : submissions.filter(s => s.status === filterStatus);
 
   return (
@@ -179,11 +175,9 @@ const TeacherDashboard = () => {
                 <p className="font-semibold">Ms. Neha</p>
                 <p className="text-sm text-muted-foreground">Environmental Science</p>
               </div>
-              <img 
-                src={studentAvatar} 
-                alt="Teacher" 
-                className="w-10 h-10 rounded-full border-2 border-secondary/20"
-              />
+              <div className="w-10 h-10 rounded-full border-2 border-secondary/20 bg-primary/10 flex items-center justify-center text-sm font-bold text-primary">
+                N
+              </div>
             </div>
             
             <Button 
@@ -244,11 +238,9 @@ const TeacherDashboard = () => {
                       className="flex flex-col md:flex-row items-start md:items-center justify-between p-4 bg-white/50 rounded-lg border border-white/20 hover:bg-white/70 transition-all duration-300"
                     >
                       <div className="flex items-center space-x-4 mb-4 md:mb-0">
-                        <img 
-                          src={submission.imageUrl} 
-                          alt="Submission" 
-                          className="w-16 h-16 rounded-lg object-cover border-2 border-primary/20"
-                        />
+                        <div className="w-16 h-16 rounded-lg border-2 border-primary/20 bg-primary/10 flex items-center justify-center text-xl font-bold text-primary">
+                          {submission.studentName[0]}
+                        </div>
                         <div>
                           <h4 className="font-semibold text-lg">{submission.studentName}</h4>
                           <p className="text-muted-foreground">{submission.task}</p>
