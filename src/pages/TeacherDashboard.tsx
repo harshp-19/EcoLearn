@@ -29,6 +29,8 @@ interface Submission {
 
 const TeacherDashboard = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const userName = (location.state as any)?.userName || 'Neha';
   const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [showStudentList, setShowStudentList] = useState(false);
   const [submissions, setSubmissions] = useState<Submission[]>([
