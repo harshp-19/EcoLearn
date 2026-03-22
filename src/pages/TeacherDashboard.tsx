@@ -22,7 +22,7 @@ interface Submission {
   id: number;
   studentName: string;
   task: string;
-  imageUrl: string;
+  
   submittedAt: string;
   status: 'pending' | 'approved' | 'rejected';
 }
