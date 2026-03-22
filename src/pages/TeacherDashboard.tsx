@@ -50,7 +50,6 @@ const TeacherDashboard = () => {
       id: 3,
       studentName: 'Rohan',
       task: 'Water Conservation',
-      imageUrl: studentAvatar,
       submittedAt: '1 day ago',
       status: 'pending'
     }
