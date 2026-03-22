@@ -45,7 +45,7 @@ const StudentDashboard = () => {
   const leaderboard: Student[] = [
     { id: 1, name: 'Arjun', points: 245 },
     { id: 2, name: 'Jiya', points: 189 },
-    { id: 3, name: 'You', points: ecoPoints },
+    { id: 3, name: userName, points: ecoPoints },
     { id: 4, name: 'Rohan', points: 76 },
     { id: 5, name: 'Riya', points: 52 }
   ].sort((a, b) => b.points - a.points);
