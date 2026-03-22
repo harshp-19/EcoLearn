@@ -33,6 +33,7 @@ const StudentDashboard = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const userName = (location.state as any)?.userName || 'Aarav';
+  const [ecoPoints, setEcoPoints] = useState(85);
   const [showQuizModal, setShowQuizModal] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
