@@ -129,13 +129,11 @@ const StudentDashboard = () => {
             </div>
             
             <div className="flex items-center space-x-2">
-              <img 
-                src={studentAvatar} 
-                alt="Student" 
-                className="w-10 h-10 rounded-full border-2 border-primary/20"
-              />
+              <div className="w-10 h-10 rounded-full border-2 border-primary/20 bg-primary/10 flex items-center justify-center text-sm font-bold text-primary">
+                {userName[0]?.toUpperCase()}
+              </div>
               <div className="hidden md:block">
-                <p className="font-semibold">Aarav</p>
+                <p className="font-semibold">{userName}</p>
                 <p className="text-sm text-muted-foreground">Level: {currentLevel.name}</p>
               </div>
             </div>
