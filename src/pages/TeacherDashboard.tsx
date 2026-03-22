@@ -15,7 +15,7 @@ import {
   Target
 } from 'lucide-react';
 import ecoLearnLogo from '@/assets/ecolearn-logo.png';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 
 interface Submission {
@@ -29,6 +29,8 @@ interface Submission {
 
 const TeacherDashboard = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const userName = (location.state as any)?.userName || 'Neha';
   const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [showStudentList, setShowStudentList] = useState(false);
   const [submissions, setSubmissions] = useState<Submission[]>([
@@ -172,11 +174,11 @@ const TeacherDashboard = () => {
           <div className="flex items-center space-x-6">
             <div className="flex items-center space-x-4">
               <div className="text-right hidden md:block">
-                <p className="font-semibold">Ms. Neha</p>
+                <p className="font-semibold">Ms. {userName}</p>
                 <p className="text-sm text-muted-foreground">Environmental Science</p>
               </div>
               <div className="w-10 h-10 rounded-full border-2 border-secondary/20 bg-primary/10 flex items-center justify-center text-sm font-bold text-primary">
-                N
+                {userName[0]?.toUpperCase()}
               </div>
             </div>
             

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -18,11 +18,9 @@ import {
 } from 'lucide-react';
 import ecoLearnLogo from '@/assets/ecolearn-logo.png';
 import lessonPoster from '@/assets/plastic-lesson-poster.jpg';
-
-import studentAvatar from '@/assets/student-avatar.jpg';
 import { QuizModal } from '@/components/QuizModal';
 import { ChallengeUploadModal } from '@/components/ChallengeUploadModal';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 
 interface Student {
@@ -33,6 +31,8 @@ interface Student {
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const userName = (location.state as any)?.userName || 'Aarav';
   const [ecoPoints, setEcoPoints] = useState(85);
   const [showQuizModal, setShowQuizModal] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
@@ -46,7 +46,7 @@ const StudentDashboard = () => {
   const leaderboard: Student[] = [
     { id: 1, name: 'Arjun', points: 245 },
     { id: 2, name: 'Jiya', points: 189 },
-    { id: 3, name: 'You', points: ecoPoints },
+    { id: 3, name: userName, points: ecoPoints },
     { id: 4, name: 'Rohan', points: 76 },
     { id: 5, name: 'Riya', points: 52 }
   ].sort((a, b) => b.points - a.points);
@@ -130,13 +130,11 @@ const StudentDashboard = () => {
             </div>
             
             <div className="flex items-center space-x-2">
-              <img 
-                src={studentAvatar} 
-                alt="Student" 
-                className="w-10 h-10 rounded-full border-2 border-primary/20"
-              />
+              <div className="w-10 h-10 rounded-full border-2 border-primary/20 bg-primary/10 flex items-center justify-center text-sm font-bold text-primary">
+                {userName[0]?.toUpperCase()}
+              </div>
               <div className="hidden md:block">
-                <p className="font-semibold">Aarav</p>
+                <p className="font-semibold">{userName}</p>
                 <p className="text-sm text-muted-foreground">Level: {currentLevel.name}</p>
               </div>
             </div>
@@ -311,7 +309,7 @@ const StudentDashboard = () => {
                   <div 
                     key={student.id}
                     className={`flex items-center justify-between p-4 rounded-xl transition-colors duration-200 ${
-                      student.name === 'You' 
+                      student.name === userName 
                         ? 'bg-primary/5 border-2 border-primary/30 shadow-sm' 
                         : 'bg-muted/20 hover:bg-muted/30 border border-muted/30'
                     }`}
@@ -325,7 +323,7 @@ const StudentDashboard = () => {
                       }`}>
                         {index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : index + 1}
                       </div>
-                      <span className={`font-medium ${student.name === 'You' ? 'text-primary' : ''}`}>
+                      <span className={`font-medium ${student.name === userName ? 'text-primary' : ''}`}>
                         {student.name}
                       </span>
                     </div>

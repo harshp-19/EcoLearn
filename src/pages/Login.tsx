@@ -9,18 +9,18 @@ import ecoLearnLogo from '@/assets/ecolearn-logo.png';
 
 const Login = () => {
   const [role, setRole] = useState<'student' | 'teacher'>('student');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const navigate = useNavigate();
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // Simple frontend-only authentication simulation
-    if (email && password) {
+    if (email && password && name) {
       if (role === 'student') {
-        navigate('/student');
+        navigate('/student', { state: { userName: name } });
       } else {
-        navigate('/teacher');
+        navigate('/teacher', { state: { userName: name } });
       }
     }
   };
@@ -90,6 +90,16 @@ const Login = () => {
 
         <CardContent className="space-y-4">
           <form onSubmit={handleLogin} className="space-y-4">
+            <div className="space-y-2">
+              <Input
+                type="text"
+                placeholder="Your name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="bg-white/50 backdrop-blur-sm border-white/20 focus:border-primary/50 transition-all duration-300"
+                required
+              />
+            </div>
             <div className="space-y-2">
               <Input
                 type="email"
