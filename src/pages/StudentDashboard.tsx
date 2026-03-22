@@ -322,7 +322,7 @@ const StudentDashboard = () => {
                       }`}>
                         {index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : index + 1}
                       </div>
-                      <span className={`font-medium ${student.name === 'You' ? 'text-primary' : ''}`}>
+                      <span className={`font-medium ${student.name === userName ? 'text-primary' : ''}`}>
                         {student.name}
                       </span>
                     </div>
