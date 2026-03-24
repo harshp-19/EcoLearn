@@ -153,7 +153,7 @@ const TeacherDashboard = () => {
   };
 
   const displayedSubmissions = filterStatus === 'all'
-    ? submissions
+    ? submissions.filter(s => s.status === 'pending')
     : submissions.filter(s => s.status === filterStatus);
 
   return (
