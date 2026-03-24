@@ -14,7 +14,7 @@ import {
   Award,
   Target
 } from 'lucide-react';
-import ecoLearnLogo from '@/assets/ecolearn-logo.png';
+import ecoLearnLogo from '@/assets/ecolearn-logo.jpg';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 
