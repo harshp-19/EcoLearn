@@ -16,7 +16,7 @@ import {
   Users,
   LogOut
 } from 'lucide-react';
-import ecoLearnLogo from '@/assets/ecolearn-logo.png';
+import ecoLearnLogo from '@/assets/ecolearn-logo.jpg';
 import lessonPoster from '@/assets/plastic-lesson-poster.jpg';
 import { QuizModal } from '@/components/QuizModal';
 import { ChallengeUploadModal } from '@/components/ChallengeUploadModal';

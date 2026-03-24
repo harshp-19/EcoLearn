@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { BookOpen, Leaf, Users, GraduationCap } from 'lucide-react';
 import heroBackground from '@/assets/hero-background.jpg';
-import ecoLearnLogo from '@/assets/ecolearn-logo.png';
+import ecoLearnLogo from '@/assets/ecolearn-logo.jpg';
 
 const Login = () => {
   const [role, setRole] = useState<'student' | 'teacher'>('student');
