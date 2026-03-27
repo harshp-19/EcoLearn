@@ -51,8 +51,9 @@ export const ChallengeUploadModal = ({ isOpen, onClose, onUpload }: ChallengeUpl
   };
 
   const handleSubmit = () => {
-    if (selectedFile && description.trim()) {
-      onUpload(selectedFile);
+    if (selectedFile && description.trim() && selectedChallenge) {
+      const challenge = challenges.find(c => c.id === selectedChallenge)!;
+      onUpload(selectedFile, challenge.id, challenge.title, description, challenge.points);
       handleReset();
     }
   };
