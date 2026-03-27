@@ -28,6 +28,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 import {
   addSubmission,
+  addPoints,
   getSubmissionsByStudent,
   initStudentPoints,
   getStudentPoints,
