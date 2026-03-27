@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -17,15 +17,12 @@ import {
 import ecoLearnLogo from '@/assets/ecolearn-logo.jpg';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
-
-interface Submission {
-  id: number;
-  studentName: string;
-  task: string;
-  
-  submittedAt: string;
-  status: 'pending' | 'approved' | 'rejected';
-}
+import {
+  getSubmissions,
+  updateSubmissionStatus,
+  onStoreUpdate,
+  type Submission,
+} from '@/lib/submissionStore';
 
 const TeacherDashboard = () => {
   const navigate = useNavigate();
@@ -33,29 +30,26 @@ const TeacherDashboard = () => {
   const userName = (location.state as any)?.userName || 'Neha';
   const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [showStudentList, setShowStudentList] = useState(false);
-  const [submissions, setSubmissions] = useState<Submission[]>([
-    {
-      id: 1,
-      studentName: 'Arjun',
-      task: 'Plant a Tree Challenge',
-      submittedAt: '2 hours ago',
-      status: 'pending'
-    },
-    {
-      id: 2,
-      studentName: 'Jiya',
-      task: 'Recycling Project',
-      submittedAt: '4 hours ago',
-      status: 'pending'
-    },
-    {
-      id: 3,
-      studentName: 'Rohan',
-      task: 'Water Conservation',
-      submittedAt: '1 day ago',
-      status: 'pending'
-    }
-  ]);
+  const [submissions, setSubmissions] = useState<Submission[]>([]);
+  const [approveLoadingId, setApproveLoadingId] = useState<string | null>(null);
+  const [rejectLoadingId, setRejectLoadingId] = useState<string | null>(null);
+
+  const refreshData = useCallback(() => {
+    setSubmissions(getSubmissions());
+  }, []);
+
+  useEffect(() => {
+    refreshData();
+    const unsub = onStoreUpdate(refreshData);
+    const onFocus = () => refreshData();
+    window.addEventListener('focus', onFocus);
+    const interval = setInterval(refreshData, 5000);
+    return () => {
+      unsub();
+      window.removeEventListener('focus', onFocus);
+      clearInterval(interval);
+    };
+  }, [refreshData]);
 
   const [classStats] = useState({
     totalStudents: 24,
@@ -65,47 +59,49 @@ const TeacherDashboard = () => {
     badgesAwarded: 35
   });
 
-  const handleApprove = (submissionId: number) => {
-    setSubmissions(prev =>
-      prev.map(sub =>
-        sub.id === submissionId
-          ? { ...sub, status: 'approved' as const }
-          : sub
-      )
-    );
-    toast({
-      title: "✅ Challenge Approved!",
-      description: "Student earned +20 eco-points",
-    });
+  const handleApprove = (submissionId: string) => {
+    setApproveLoadingId(submissionId);
+    setTimeout(() => {
+      const result = updateSubmissionStatus(submissionId, 'approved');
+      setApproveLoadingId(null);
+      if (result) {
+        refreshData();
+        toast({
+          title: "✅ Approved! Points added 🎉",
+          description: `${result.studentName} earned +${result.points} eco-points`,
+        });
+      } else {
+        toast({
+          title: "Already processed",
+          description: "This submission was already handled",
+        });
+      }
+    }, 400);
   };
 
-  const handleReject = (submissionId: number) => {
-    setSubmissions(prev =>
-      prev.map(sub =>
-        sub.id === submissionId
-          ? { ...sub, status: 'rejected' as const }
-          : sub
-      )
-    );
-    toast({
-      title: "❌ Challenge Rejected",
-      description: "Feedback sent to student",
-      variant: "destructive"
-    });
+  const handleReject = (submissionId: string) => {
+    setRejectLoadingId(submissionId);
+    setTimeout(() => {
+      const result = updateSubmissionStatus(submissionId, 'rejected');
+      setRejectLoadingId(null);
+      if (result) {
+        refreshData();
+        toast({
+          title: "❌ Challenge Rejected",
+          description: "Feedback sent to student",
+          variant: "destructive"
+        });
+      }
+    }, 400);
   };
 
   const handleApproveAll = () => {
-    setSubmissions(prev =>
-      prev.map(sub =>
-        sub.status === 'pending'
-          ? { ...sub, status: 'approved' as const }
-          : sub
-      )
-    );
-    const pendingCount = submissions.filter(sub => sub.status === 'pending').length;
+    const pending = submissions.filter(s => s.status === 'pending');
+    pending.forEach(sub => updateSubmissionStatus(sub.id, 'approved'));
+    refreshData();
     toast({
       title: "✅ All Challenges Approved!",
-      description: `${pendingCount} challenges approved, students earned eco-points`,
+      description: `${pending.length} challenges approved, students earned eco-points`,
     });
   };
 
@@ -114,7 +110,7 @@ const TeacherDashboard = () => {
   };
 
   const pendingSubmissions = submissions.filter(sub => sub.status === 'pending');
-  const approvedToday = submissions.filter(sub => sub.status === 'approved').length;
+  const approvedCount = submissions.filter(sub => sub.status === 'approved').length;
 
   const handleExportReport = () => {
     const report = [
@@ -128,7 +124,7 @@ const TeacherDashboard = () => {
       `Badges Awarded: ${classStats.badgesAwarded}`,
       ``,
       `--- Submissions ---`,
-      ...submissions.map(s => `${s.studentName} | ${s.task} | ${s.status} | ${s.submittedAt}`),
+      ...submissions.map(s => `${s.studentName} | ${s.challengeTitle} | ${s.status} | ${new Date(s.createdAt).toLocaleDateString()}`),
     ].join('\n');
     const blob = new Blob([report], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
@@ -146,7 +142,7 @@ const TeacherDashboard = () => {
       const next = order[(order.indexOf(prev) + 1) % order.length];
       toast({
         title: `🔍 Filter: ${next.charAt(0).toUpperCase() + next.slice(1)}`,
-        description: next === 'all' ? 'Showing all submissions' : `Showing ${next} submissions only`,
+        description: next === 'all' ? 'Showing pending submissions' : `Showing ${next} submissions only`,
       });
       return next;
     });
@@ -155,6 +151,15 @@ const TeacherDashboard = () => {
   const displayedSubmissions = filterStatus === 'all'
     ? submissions.filter(s => s.status === 'pending')
     : submissions.filter(s => s.status === filterStatus);
+
+  const formatTime = (dateStr: string) => {
+    const diff = Date.now() - new Date(dateStr).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 60) return `${mins}m ago`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours}h ago`;
+    return `${Math.floor(hours / 24)}d ago`;
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-teal-50 to-green-50">
@@ -215,7 +220,7 @@ const TeacherDashboard = () => {
                   </button>
                 )}
               </div>
-              {pendingSubmissions.length > 0 && (
+              {pendingSubmissions.length > 0 && filterStatus === 'all' && (
                 <Button 
                   onClick={handleApproveAll}
                   className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700"
@@ -240,35 +245,55 @@ const TeacherDashboard = () => {
                       className="flex flex-col md:flex-row items-start md:items-center justify-between p-4 bg-white/50 rounded-lg border border-white/20 hover:bg-white/70 transition-all duration-300"
                     >
                       <div className="flex items-center space-x-4 mb-4 md:mb-0">
-                        <div className="w-16 h-16 rounded-lg border-2 border-primary/20 bg-primary/10 flex items-center justify-center text-xl font-bold text-primary">
-                          {submission.studentName[0]}
-                        </div>
+                        {submission.imageDataUrl ? (
+                          <img src={submission.imageDataUrl} alt="Submission" className="w-16 h-16 rounded-lg object-cover border-2 border-primary/20" />
+                        ) : (
+                          <div className="w-16 h-16 rounded-lg border-2 border-primary/20 bg-primary/10 flex items-center justify-center text-xl font-bold text-primary">
+                            {submission.studentName[0]}
+                          </div>
+                        )}
                         <div>
                           <h4 className="font-semibold text-lg">{submission.studentName}</h4>
-                          <p className="text-muted-foreground">{submission.task}</p>
-                          <p className="text-sm text-muted-foreground flex items-center">
+                          <p className="text-muted-foreground font-medium">{submission.challengeTitle}</p>
+                          <p className="text-sm text-muted-foreground line-clamp-1">{submission.description}</p>
+                          <p className="text-xs text-muted-foreground flex items-center mt-1">
                             <Clock className="w-3 h-3 mr-1" />
-                            {submission.submittedAt}
+                            {formatTime(submission.createdAt)}
                           </p>
                         </div>
                       </div>
                       
-                      <div className="flex space-x-2 w-full md:w-auto">
-                        <Button
-                          onClick={() => handleApprove(submission.id)}
-                          className="flex-1 md:flex-none bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700"
-                        >
-                          <CheckCircle className="w-4 h-4 mr-2" />
-                          Approve (+20 pts)
-                        </Button>
-                        <Button
-                          onClick={() => handleReject(submission.id)}
-                          variant="outline"
-                          className="flex-1 md:flex-none border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300"
-                        >
-                          <XCircle className="w-4 h-4 mr-2" />
-                          Reject
-                        </Button>
+                      <div className="flex items-center space-x-2 w-full md:w-auto">
+                        <span className="text-sm font-bold text-primary mr-2">+{submission.points} pts</span>
+                        {submission.status === 'pending' ? (
+                          <>
+                            <Button
+                              onClick={() => handleApprove(submission.id)}
+                              disabled={approveLoadingId === submission.id}
+                              className="flex-1 md:flex-none bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700"
+                            >
+                              <CheckCircle className="w-4 h-4 mr-2" />
+                              {approveLoadingId === submission.id ? 'Approving...' : 'Approve'}
+                            </Button>
+                            <Button
+                              onClick={() => handleReject(submission.id)}
+                              disabled={rejectLoadingId === submission.id}
+                              variant="outline"
+                              className="flex-1 md:flex-none border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300"
+                            >
+                              <XCircle className="w-4 h-4 mr-2" />
+                              {rejectLoadingId === submission.id ? 'Rejecting...' : 'Reject'}
+                            </Button>
+                          </>
+                        ) : (
+                          <Badge variant="outline" className={
+                            submission.status === 'approved'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-red-50 text-red-700 border-red-200'
+                          }>
+                            {submission.status === 'approved' ? '✅ Approved' : '❌ Rejected'}
+                          </Badge>
+                        )}
                       </div>
                     </div>
                   ))}
@@ -300,7 +325,7 @@ const TeacherDashboard = () => {
                   <p className="text-sm text-muted-foreground">Quizzes Taken</p>
                 </div>
                 <div className="text-center">
-                  <div className="text-3xl font-bold text-green-600 mb-2">{classStats.challengesApproved}</div>
+                  <div className="text-3xl font-bold text-green-600 mb-2">{classStats.challengesApproved + approvedCount}</div>
                   <p className="text-sm text-muted-foreground">Challenges Done</p>
                 </div>
                 <div className="text-center">
@@ -318,27 +343,30 @@ const TeacherDashboard = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                <div className="flex items-center space-x-3 p-3 bg-green-50 rounded-lg border border-green-200">
-                  <CheckCircle className="w-5 h-5 text-green-600" />
-                  <div>
-                    <p className="font-medium">Arjun completed "Plastic Pollution Quiz"</p>
-                    <p className="text-sm text-muted-foreground">Earned 5 eco-points • 30 minutes ago</p>
+                {submissions.filter(s => s.status !== 'pending').slice(0, 5).map((sub) => (
+                  <div key={sub.id} className={`flex items-center space-x-3 p-3 rounded-lg border ${
+                    sub.status === 'approved' ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'
+                  }`}>
+                    {sub.status === 'approved' ? (
+                      <CheckCircle className="w-5 h-5 text-green-600" />
+                    ) : (
+                      <XCircle className="w-5 h-5 text-red-600" />
+                    )}
+                    <div>
+                      <p className="font-medium">
+                        {sub.studentName}'s "{sub.challengeTitle}" {sub.status === 'approved' ? 'approved' : 'rejected'}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {sub.status === 'approved' ? `+${sub.points} eco-points` : 'No points awarded'}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center space-x-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
-                  <Award className="w-5 h-5 text-blue-600" />
-                  <div>
-                    <p className="font-medium">Jiya unlocked "Quiz Expert" badge</p>
-                    <p className="text-sm text-muted-foreground">Completed 5 quizzes • 1 hour ago</p>
+                ))}
+                {submissions.filter(s => s.status !== 'pending').length === 0 && (
+                  <div className="text-center py-4 text-muted-foreground">
+                    <p className="text-sm">No recent activity yet</p>
                   </div>
-                </div>
-                <div className="flex items-center space-x-3 p-3 bg-purple-50 rounded-lg border border-purple-200">
-                  <Target className="w-5 h-5 text-purple-600" />
-                  <div>
-                    <p className="font-medium">Rohan submitted recycling challenge</p>
-                    <p className="text-sm text-muted-foreground">Awaiting approval • 2 hours ago</p>
-                  </div>
-                </div>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -429,25 +457,25 @@ const TeacherDashboard = () => {
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Submissions Reviewed</span>
                 <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                  {approvedToday} approved
+                  {approvedCount} approved
                 </Badge>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Active Students</span>
+                <span className="text-sm text-muted-foreground">Pending</span>
+                <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200">
+                  {pendingSubmissions.length} remaining
+                </Badge>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-muted-foreground">Total Submissions</span>
                 <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
-                  18 online
-                </Badge>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">New Badges</span>
-                <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">
-                  3 awarded
+                  {submissions.length} total
                 </Badge>
               </div>
             </CardContent>
           </Card>
 
-          {/* Class Leaderboard */}
+          {/* Top Performers */}
           <Card className="glass-card">
             <CardHeader>
               <CardTitle className="flex items-center">

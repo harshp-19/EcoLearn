@@ -8,7 +8,7 @@ import { Upload, X, CheckCircle, ArrowLeft, ArrowRight } from 'lucide-react';
 interface ChallengeUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onUpload: (file: File) => void;
+  onUpload: (file: File, challengeId: number, challengeTitle: string, description: string, points: number) => void;
 }
 
 const challenges = [
@@ -51,8 +51,9 @@ export const ChallengeUploadModal = ({ isOpen, onClose, onUpload }: ChallengeUpl
   };
 
   const handleSubmit = () => {
-    if (selectedFile && description.trim()) {
-      onUpload(selectedFile);
+    if (selectedFile && description.trim() && selectedChallenge) {
+      const challenge = challenges.find(c => c.id === selectedChallenge)!;
+      onUpload(selectedFile, challenge.id, challenge.title, description, challenge.points);
       handleReset();
     }
   };
