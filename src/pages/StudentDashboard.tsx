@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -14,7 +14,11 @@ import {
   Home,
   Sun,
   Users,
-  LogOut
+  LogOut,
+  Clock,
+  CheckCircle,
+  XCircle,
+  FileText
 } from 'lucide-react';
 import ecoLearnLogo from '@/assets/ecolearn-logo.jpg';
 import lessonPoster from '@/assets/plastic-lesson-poster.jpg';
@@ -22,6 +26,14 @@ import { QuizModal } from '@/components/QuizModal';
 import { ChallengeUploadModal } from '@/components/ChallengeUploadModal';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
+import {
+  addSubmission,
+  getSubmissionsByStudent,
+  initStudentPoints,
+  getStudentPoints,
+  onStoreUpdate,
+  type Submission,
+} from '@/lib/submissionStore';
 
 interface Student {
   id: number;
@@ -29,19 +41,48 @@ interface Student {
   points: number;
 }
 
+const BASE_POINTS = 85;
+
 const StudentDashboard = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const userName = (location.state as any)?.userName || 'Aarav';
-  const [ecoPoints, setEcoPoints] = useState(85);
+
+  // Initialize points in store on first load
+  useEffect(() => {
+    initStudentPoints(userName, BASE_POINTS);
+  }, [userName]);
+
+  const [ecoPoints, setEcoPoints] = useState(() => getStudentPoints(userName, 0) || BASE_POINTS);
+  const [mySubmissions, setMySubmissions] = useState<Submission[]>([]);
   const [showQuizModal, setShowQuizModal] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [badges, setBadges] = useState(['🌱 First Steps', '🧠 Quiz Master']);
   const [completedQuizzes, setCompletedQuizzes] = useState(3);
-  const [approvedChallenges, setApprovedChallenges] = useState(2);
   const [streak, setStreak] = useState(5);
   const [showCelebration, setShowCelebration] = useState(false);
+
+  const refreshData = useCallback(() => {
+    setEcoPoints(getStudentPoints(userName, 0) || BASE_POINTS);
+    setMySubmissions(getSubmissionsByStudent(userName));
+  }, [userName]);
+
+  // Listen for store changes (teacher approvals) + poll on focus
+  useEffect(() => {
+    refreshData();
+    const unsub = onStoreUpdate(refreshData);
+    const onFocus = () => refreshData();
+    window.addEventListener('focus', onFocus);
+    const interval = setInterval(refreshData, 5000);
+    return () => {
+      unsub();
+      window.removeEventListener('focus', onFocus);
+      clearInterval(interval);
+    };
+  }, [refreshData]);
+
+  const approvedChallenges = mySubmissions.filter(s => s.status === 'approved').length;
 
   const leaderboard: Student[] = [
     { id: 1, name: 'Arjun', points: 245 },
@@ -68,15 +109,17 @@ const StudentDashboard = () => {
       setStreak(prev => prev + 1);
       setShowCelebration(true);
       
+      // Also persist quiz points
+      const { addPoints } = require('@/lib/submissionStore');
+      addPoints(userName, 5);
+      
       toast({
         title: "🎉 Awesome! Correct Answer!",
         description: `+5 eco-points earned! 🌟 Streak: ${streak + 1} days`,
       });
       
-      // Celebration timeout
       setTimeout(() => setShowCelebration(false), 1000);
       
-      // Check for new badges
       if (completedQuizzes + 1 === 5 && !badges.includes('🎯 Quiz Expert')) {
         setBadges(prev => [...prev, '🎯 Quiz Expert']);
         toast({
@@ -94,17 +137,41 @@ const StudentDashboard = () => {
     setShowQuizModal(false);
   };
 
-  const handleChallengeUpload = (file: File) => {
-    // Simulate upload and submission
-    toast({
-      title: "📸 Challenge Submitted!",
-      description: "Your eco-action is pending teacher approval",
-    });
+  const handleChallengeUpload = (file: File, challengeId: number, challengeTitle: string, description: string, points: number) => {
+    // Convert file to data URL for preview
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      addSubmission({
+        studentName: userName,
+        challengeId,
+        challengeTitle,
+        description,
+        imageDataUrl: e.target?.result as string,
+        points,
+      });
+      refreshData();
+      toast({
+        title: "📸 Challenge Submitted!",
+        description: "Your eco-action is pending teacher approval ⏳",
+      });
+    };
+    reader.readAsDataURL(file);
     setShowUploadModal(false);
   };
 
   const handleLogout = () => {
     navigate('/');
+  };
+
+  const getStatusBadge = (status: Submission['status']) => {
+    switch (status) {
+      case 'pending':
+        return <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200"><Clock className="w-3 h-3 mr-1" /> Pending ⏳</Badge>;
+      case 'approved':
+        return <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200"><CheckCircle className="w-3 h-3 mr-1" /> Approved ✅</Badge>;
+      case 'rejected':
+        return <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200"><XCircle className="w-3 h-3 mr-1" /> Rejected ❌</Badge>;
+    }
   };
 
   return (
@@ -213,6 +280,51 @@ const StudentDashboard = () => {
                   📸 Upload Challenge
                 </Button>
               </div>
+            </CardContent>
+          </Card>
+
+          {/* My Submissions */}
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <FileText className="w-5 h-5 mr-2 text-secondary" />
+                My Submissions ({mySubmissions.length})
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {mySubmissions.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  <Upload className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                  <p>No submissions yet</p>
+                  <p className="text-sm">Upload an eco-challenge to get started! 🌿</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {mySubmissions.map((sub) => (
+                    <div
+                      key={sub.id}
+                      className="flex items-center justify-between p-4 rounded-xl bg-white/50 border border-white/20 hover:bg-white/70 transition-all duration-200"
+                    >
+                      <div className="flex items-center space-x-4">
+                        {sub.imageDataUrl && (
+                          <img src={sub.imageDataUrl} alt="Submission" className="w-14 h-14 rounded-lg object-cover border border-border" />
+                        )}
+                        <div>
+                          <h4 className="font-semibold text-sm">{sub.challengeTitle}</h4>
+                          <p className="text-xs text-muted-foreground line-clamp-1">{sub.description}</p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            {new Date(sub.createdAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-3">
+                        <span className="text-xs font-bold text-primary">+{sub.points} pts</span>
+                        {getStatusBadge(sub.status)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
 
