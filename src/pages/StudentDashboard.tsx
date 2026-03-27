@@ -111,7 +111,6 @@ const StudentDashboard = () => {
       setShowCelebration(true);
       
       // Also persist quiz points
-      const { addPoints } = require('@/lib/submissionStore');
       addPoints(userName, 5);
       
       toast({
