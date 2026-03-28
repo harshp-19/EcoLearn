@@ -12,11 +12,11 @@ interface ChallengeUploadModalProps {
 }
 
 const challenges = [
-  { id: 1, title: 'Say No to Plastic Bag', description: 'Use a cloth bag for shopping and show your eco-choice', points: 20 },
-  { id: 2, title: 'Plastic-Free Day', description: 'Avoid all single-use plastics for a day and document it', points: 25 },
-  { id: 3, title: 'Steel Bottle Switch', description: 'Replace plastic bottle with reusable steel bottle', points: 15 },
-  { id: 4, title: 'Proper Waste Sorting', description: 'Sort plastic waste correctly for recycling', points: 18 },
-  { id: 5, title: 'Create Plastic Alternative', description: 'Make or find creative alternatives to plastic items', points: 22 },
+  { id: 1, title: 'Turn Off Tap', description: 'Turn off the tap while brushing or washing hands', points: 15 },
+  { id: 2, title: 'Bucket Bath', description: 'Take a bucket bath instead of a shower', points: 20 },
+  { id: 3, title: 'Fix Leak', description: 'Fix a leaking tap or pipe at home', points: 25 },
+  { id: 4, title: 'Reuse Water', description: 'Reuse water from washing for watering plants', points: 18 },
+  { id: 5, title: 'Rainwater Collection', description: 'Collect rainwater in a container for later use', points: 22 },
 ];
 
 export const ChallengeUploadModal = ({ isOpen, onClose, onUpload }: ChallengeUploadModalProps) => {
@@ -37,18 +37,8 @@ export const ChallengeUploadModal = ({ isOpen, onClose, onUpload }: ChallengeUpl
     }
   };
 
-  const handleDrag = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(e.type === 'dragenter' || e.type === 'dragover');
-  };
-
-  const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setDragActive(false);
-    if (e.dataTransfer.files?.[0]) handleFileSelect(e.dataTransfer.files[0]);
-  };
+  const handleDrag = (e: React.DragEvent) => { e.preventDefault(); e.stopPropagation(); setDragActive(e.type === 'dragenter' || e.type === 'dragover'); };
+  const handleDrop = (e: React.DragEvent) => { e.preventDefault(); e.stopPropagation(); setDragActive(false); if (e.dataTransfer.files?.[0]) handleFileSelect(e.dataTransfer.files[0]); };
 
   const handleSubmit = () => {
     if (selectedFile && description.trim() && selectedChallenge) {
@@ -58,149 +48,65 @@ export const ChallengeUploadModal = ({ isOpen, onClose, onUpload }: ChallengeUpl
     }
   };
 
-  const handleReset = () => {
-    setStep('select');
-    setSelectedChallenge(null);
-    setSelectedFile(null);
-    setPreviewUrl(null);
-    setDescription('');
-    if (fileInputRef.current) fileInputRef.current.value = '';
-  };
-
-  const handleClose = () => {
-    handleReset();
-    onClose();
-  };
-
-  const removeFile = () => {
-    setSelectedFile(null);
-    setPreviewUrl(null);
-    if (fileInputRef.current) fileInputRef.current.value = '';
-  };
+  const handleReset = () => { setStep('select'); setSelectedChallenge(null); setSelectedFile(null); setPreviewUrl(null); setDescription(''); if (fileInputRef.current) fileInputRef.current.value = ''; };
+  const handleClose = () => { handleReset(); onClose(); };
+  const removeFile = () => { setSelectedFile(null); setPreviewUrl(null); if (fileInputRef.current) fileInputRef.current.value = ''; };
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="bg-background max-w-lg max-h-[85vh] overflow-y-auto" onPointerDownOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">
-            {step === 'select' ? '🌿 Choose a Challenge' : '📸 Upload Your Proof'}
+            {step === 'select' ? '💧 Choose a Water Saving Challenge' : '📸 Upload Your Proof'}
           </DialogTitle>
           <DialogDescription>
-            {step === 'select'
-              ? 'Pick an eco-challenge to complete'
-              : `Challenge: ${challenges.find(c => c.id === selectedChallenge)?.title}`}
+            {step === 'select' ? 'Pick a water-saving challenge to complete' : `Challenge: ${challenges.find(c => c.id === selectedChallenge)?.title}`}
           </DialogDescription>
         </DialogHeader>
 
         {step === 'select' ? (
           <div className="space-y-3">
             {challenges.map((challenge) => (
-              <Card
-                key={challenge.id}
-                onClick={() => setSelectedChallenge(challenge.id)}
-                className={`cursor-pointer transition-all duration-200 active:scale-[0.98] ${
-                  selectedChallenge === challenge.id
-                    ? 'border-primary ring-2 ring-primary/20'
-                    : 'border-border hover:border-primary/40'
-                }`}
-              >
+              <Card key={challenge.id} onClick={() => setSelectedChallenge(challenge.id)}
+                className={`cursor-pointer transition-all duration-200 active:scale-[0.98] ${selectedChallenge === challenge.id ? 'border-primary ring-2 ring-primary/20' : 'border-border hover:border-primary/40'}`}>
                 <CardContent className="p-4 flex justify-between items-center">
                   <div>
                     <h4 className="font-semibold text-sm">{challenge.title}</h4>
                     <p className="text-xs text-muted-foreground mt-1">{challenge.description}</p>
                   </div>
-                  <span className="text-xs bg-primary/10 text-primary font-bold px-3 py-1 rounded-full whitespace-nowrap ml-3">
-                    +{challenge.points} pts
-                  </span>
+                  <span className="text-xs bg-primary/10 text-primary font-bold px-3 py-1 rounded-full whitespace-nowrap ml-3">+{challenge.points} pts</span>
                 </CardContent>
               </Card>
             ))}
             <div className="flex justify-end pt-2">
-              <Button
-                disabled={!selectedChallenge}
-                onClick={() => setStep('upload')}
-              >
-                Next <ArrowRight className="w-4 h-4 ml-1" />
-              </Button>
+              <Button disabled={!selectedChallenge} onClick={() => setStep('upload')}>Next <ArrowRight className="w-4 h-4 ml-1" /></Button>
             </div>
           </div>
         ) : (
           <div className="space-y-4">
-            {/* File Upload Area */}
-            <div
-              className={`relative border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
-                dragActive
-                  ? 'border-primary bg-primary/5'
-                  : selectedFile
-                  ? 'border-green-500 bg-green-50'
-                  : 'border-border hover:border-primary/40'
-              }`}
-              onDragEnter={handleDrag}
-              onDragLeave={handleDrag}
-              onDragOver={handleDrag}
-              onDrop={handleDrop}
-            >
+            <div className={`relative border-2 border-dashed rounded-lg p-6 text-center transition-colors ${dragActive ? 'border-primary bg-primary/5' : selectedFile ? 'border-green-500 bg-green-50' : 'border-border hover:border-primary/40'}`}
+              onDragEnter={handleDrag} onDragLeave={handleDrag} onDragOver={handleDrag} onDrop={handleDrop}>
               {previewUrl ? (
                 <div className="relative">
                   <img src={previewUrl} alt="Preview" className="max-h-48 mx-auto rounded-lg" />
-                  <Button
-                    onClick={removeFile}
-                    variant="outline"
-                    size="sm"
-                    className="absolute top-1 right-1 h-7 w-7 p-0"
-                  >
-                    <X className="w-3 h-3" />
-                  </Button>
+                  <Button onClick={removeFile} variant="outline" size="sm" className="absolute top-1 right-1 h-7 w-7 p-0"><X className="w-3 h-3" /></Button>
                   <div className="flex items-center justify-center mt-3 text-green-600">
-                    <CheckCircle className="w-4 h-4 mr-1" />
-                    <span className="text-sm font-medium">Photo ready</span>
+                    <CheckCircle className="w-4 h-4 mr-1" /><span className="text-sm font-medium">Photo ready</span>
                   </div>
                 </div>
               ) : (
                 <div className="space-y-3">
                   <Upload className="w-10 h-10 mx-auto text-muted-foreground" />
-                  <p className="text-sm text-muted-foreground">
-                    Drag & drop your photo here
-                  </p>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <Upload className="w-4 h-4 mr-1" />
-                    Browse Files
-                  </Button>
+                  <p className="text-sm text-muted-foreground">Drag & drop your photo here</p>
+                  <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}><Upload className="w-4 h-4 mr-1" />Browse Files</Button>
                 </div>
               )}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])}
-                className="hidden"
-              />
+              <input ref={fileInputRef} type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && handleFileSelect(e.target.files[0])} className="hidden" />
             </div>
-
-            {/* Description */}
-            <Textarea
-              placeholder="Describe what you did for this challenge..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="min-h-24 text-sm"
-            />
-
-            {/* Action Buttons */}
+            <Textarea placeholder="Describe what you did for this challenge..." value={description} onChange={(e) => setDescription(e.target.value)} className="min-h-24 text-sm" />
             <div className="flex justify-between">
-              <Button variant="outline" onClick={() => setStep('select')}>
-                <ArrowLeft className="w-4 h-4 mr-1" /> Back
-              </Button>
-              <Button
-                onClick={handleSubmit}
-                disabled={!selectedFile || !description.trim()}
-              >
-                <Upload className="w-4 h-4 mr-1" />
-                Submit Challenge
-              </Button>
+              <Button variant="outline" onClick={() => setStep('select')}><ArrowLeft className="w-4 h-4 mr-1" /> Back</Button>
+              <Button onClick={handleSubmit} disabled={!selectedFile || !description.trim()}><Upload className="w-4 h-4 mr-1" />Submit Challenge</Button>
             </div>
           </div>
         )}
