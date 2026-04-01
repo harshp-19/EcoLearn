@@ -6,11 +6,12 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Leaf, Trophy, Upload, Play, Award, Target, TreePine, Home, Sun,
-  Users, LogOut, Clock, CheckCircle, XCircle, FileText, Droplets, Flame, Lightbulb, ListChecks
+  Users, LogOut, Clock, CheckCircle, XCircle, FileText, Flame, Lightbulb, ListChecks, BookOpen
 } from 'lucide-react';
 import ecoLearnLogo from '@/assets/ecolearn-logo.jpg';
 import { QuizModal } from '@/components/QuizModal';
 import { ChallengeUploadModal } from '@/components/ChallengeUploadModal';
+import { LessonPath } from '@/components/LessonPath';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 import {
@@ -22,6 +23,10 @@ import {
   checkAndUnlockBadges, recordActivity, getStreak, getDailyMissions,
   completeMission, getDailyEcoTip, type DailyMission,
 } from '@/lib/gamificationStore';
+import {
+  LESSONS, type LessonDef, markQuizCompleted, markChallengeSubmitted,
+  getCompletedLessonsCount,
+} from '@/lib/lessonStore';
 
 const BASE_POINTS = 85;
 
@@ -42,9 +47,10 @@ const StudentDashboard = () => {
   const [streak, setStreak] = useState(() => getStreak(userName));
   const [showCelebration, setShowCelebration] = useState(false);
   const [dailyMissions, setDailyMissions] = useState<DailyMission[]>(() => getDailyMissions(userName));
+  const [activeLesson, setActiveLesson] = useState<LessonDef>(LESSONS[0]);
+  const [completedLessons, setCompletedLessons] = useState(() => getCompletedLessonsCount(userName));
   const ecoTip = getDailyEcoTip();
 
-  // Record login activity for streak
   useEffect(() => {
     const result = recordActivity(userName);
     setStreak(result.streakCount);
@@ -59,6 +65,7 @@ const StudentDashboard = () => {
     setMySubmissions(getSubmissionsByStudent(userName));
     setUnlockedBadgeIds(getUnlockedBadges(userName));
     setDailyMissions(getDailyMissions(userName));
+    setCompletedLessons(getCompletedLessonsCount(userName));
   }, [userName]);
 
   useEffect(() => {
@@ -109,12 +116,14 @@ const StudentDashboard = () => {
       const newCount = incrementQuizzes(userName);
       setQuizzesCompleted(newCount);
       setEcoPoints(prev => prev + 5);
+      markQuizCompleted(userName, activeLesson.id);
       const streakResult = recordActivity(userName);
       setStreak(streakResult.streakCount);
       setShowCelebration(true);
       toast({ title: '🎉 Awesome! Correct Answer!', description: `+5 eco-points earned! 🌟 Streak: ${streakResult.streakCount} days` });
       setTimeout(() => setShowCelebration(false), 1000);
       runBadgeCheck();
+      refreshData();
     } else {
       toast({ title: '❌ Oops! Not quite right', description: 'Don\'t worry! Try again to earn those points! 💪', variant: 'destructive' });
     }
@@ -125,10 +134,11 @@ const StudentDashboard = () => {
     const reader = new FileReader();
     reader.onload = (e) => {
       addSubmission({ studentName: userName, challengeId, challengeTitle, description, imageDataUrl: e.target?.result as string, points });
+      markChallengeSubmitted(userName, activeLesson.id);
       const streakResult = recordActivity(userName);
       setStreak(streakResult.streakCount);
       refreshData();
-      toast({ title: '📸 Challenge Submitted!', description: 'Your water-saving action is pending teacher approval ⏳' });
+      toast({ title: '📸 Challenge Submitted!', description: `Your ${activeLesson.title.toLowerCase()} action is pending teacher approval ⏳` });
     };
     reader.readAsDataURL(file);
     setShowUploadModal(false);
@@ -142,6 +152,11 @@ const StudentDashboard = () => {
     recordActivity(userName);
     toast({ title: '✅ Mission Complete!', description: '+3 eco-points earned!' });
     runBadgeCheck();
+  };
+
+  const handleSelectLesson = (lesson: LessonDef) => {
+    setActiveLesson(lesson);
+    setIsVideoPlaying(false);
   };
 
   const handleLogout = () => navigate('/');
@@ -194,33 +209,60 @@ const StudentDashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mx-4">
         {/* Main Content */}
         <div className="lg:col-span-3 space-y-6">
-          {/* Current Lesson */}
+
+          {/* Lesson Progress Overview */}
+          <Card className="glass-card">
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between">
+                <span className="flex items-center">
+                  <BookOpen className="w-5 h-5 mr-2 text-primary" />
+                  Learning Path
+                </span>
+                <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
+                  {completedLessons}/{LESSONS.length} lessons completed
+                </Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="mb-3">
+                <Progress value={(completedLessons / LESSONS.length) * 100} className="h-2" />
+              </div>
+              <LessonPath
+                studentName={userName}
+                activeLessonId={activeLesson.id}
+                onSelectLesson={handleSelectLesson}
+              />
+            </CardContent>
+          </Card>
+
+          {/* Active Lesson */}
           <Card className="glass-card">
             <CardHeader>
               <CardTitle className="flex items-center">
-                <Droplets className="w-5 h-5 mr-2 text-primary" />
-                Today's Lesson: Water Conservation & Saving Techniques
+                <span className="text-2xl mr-2">{activeLesson.emoji}</span>
+                {activeLesson.title}
               </CardTitle>
+              <p className="text-sm text-muted-foreground">{activeLesson.description}</p>
             </CardHeader>
             <CardContent>
               <div className="relative mb-4 rounded-lg overflow-hidden bg-black">
                 {!isVideoPlaying ? (
-                  <div className="relative w-full h-64 bg-gradient-to-br from-blue-400 to-teal-500 flex items-center justify-center">
+                  <div className={`relative w-full h-64 bg-gradient-to-br ${activeLesson.color} flex items-center justify-center`}>
                     <div className="text-center text-white">
-                      <Droplets className="w-16 h-16 mx-auto mb-3 animate-bounce-gentle" />
-                      <p className="text-lg font-bold">Water Conservation</p>
-                      <p className="text-sm opacity-80">~3 minutes</p>
+                      <span className="text-5xl block mb-3">{activeLesson.emoji}</span>
+                      <p className="text-lg font-bold">{activeLesson.title}</p>
+                      <p className="text-sm opacity-80">{activeLesson.videoDuration}</p>
                     </div>
                     <div className="absolute inset-0 flex items-center justify-center bg-black/20">
                       <Button size="lg" onClick={() => setIsVideoPlaying(true)} className="bg-white/90 text-primary hover:bg-white transform hover:scale-105 transition-all duration-300">
-                        <Play className="w-6 h-6 mr-2" />Watch Lesson (~3 min)
+                        <Play className="w-6 h-6 mr-2" />Watch Lesson ({activeLesson.videoDuration})
                       </Button>
                     </div>
                   </div>
                 ) : (
                   <iframe width="100%" height="256"
-                    src="https://www.youtube.com/embed/nTcFXJT0Fsc?autoplay=1"
-                    title="Water Conservation"
+                    src={`https://www.youtube.com/embed/${activeLesson.videoId}?autoplay=1`}
+                    title={activeLesson.title}
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen className="w-full h-64" />
@@ -228,10 +270,10 @@ const StudentDashboard = () => {
               </div>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button onClick={() => setShowQuizModal(true)} className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90">
-                  <Droplets className="w-5 h-5 mr-2" />💧 Take Water Quiz (+5 pts)
+                  {activeLesson.emoji} Take {activeLesson.title} Quiz (+5 pts)
                 </Button>
                 <Button onClick={() => setShowUploadModal(true)} className="flex-1 bg-secondary text-secondary-foreground hover:bg-secondary/90">
-                  <Upload className="w-4 h-4 mr-2" />📸 Upload Water Saving Action
+                  <Upload className="w-4 h-4 mr-2" />📸 Upload {activeLesson.title} Action
                 </Button>
               </div>
             </CardContent>
@@ -289,7 +331,7 @@ const StudentDashboard = () => {
                 <div className="text-center py-8 text-muted-foreground">
                   <Upload className="w-12 h-12 mx-auto mb-4 opacity-50" />
                   <p>No submissions yet</p>
-                  <p className="text-sm">Upload a water-saving challenge to get started! 💧</p>
+                  <p className="text-sm">Upload a challenge to get started! 🌟</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -318,7 +360,11 @@ const StudentDashboard = () => {
           <Card className="glass-card">
             <CardHeader><CardTitle>Learning Progress</CardTitle></CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div className="text-center p-4 rounded-xl bg-primary/5 hover:bg-primary/10 transition-all duration-300 hover:scale-105">
+                  <div className="text-4xl font-bold text-primary mb-2 animate-bounce-gentle">{completedLessons}</div>
+                  <p className="text-sm font-medium text-primary">📚 Lessons Done</p>
+                </div>
                 <div className="text-center p-4 rounded-xl bg-primary/5 hover:bg-primary/10 transition-all duration-300 hover:scale-105">
                   <div className="text-4xl font-bold text-primary mb-2 animate-bounce-gentle">{quizzesCompleted}</div>
                   <p className="text-sm font-medium text-primary">🧠 Quizzes Completed</p>
@@ -414,8 +460,21 @@ const StudentDashboard = () => {
         </div>
       </div>
 
-      <QuizModal isOpen={showQuizModal} onClose={() => setShowQuizModal(false)} onComplete={handleQuizComplete} />
-      <ChallengeUploadModal isOpen={showUploadModal} onClose={() => setShowUploadModal(false)} onUpload={handleChallengeUpload} />
+      <QuizModal
+        isOpen={showQuizModal}
+        onClose={() => setShowQuizModal(false)}
+        onComplete={handleQuizComplete}
+        title={`${activeLesson.title} Quiz ${activeLesson.emoji}`}
+        emoji={activeLesson.emoji}
+        questions={activeLesson.quizQuestions}
+      />
+      <ChallengeUploadModal
+        isOpen={showUploadModal}
+        onClose={() => setShowUploadModal(false)}
+        onUpload={handleChallengeUpload}
+        challenges={activeLesson.challenges}
+        lessonTitle={activeLesson.title}
+      />
     </div>
   );
 };
