@@ -2,15 +2,19 @@ import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { CheckCircle, XCircle, Droplets } from 'lucide-react';
+import { CheckCircle, XCircle } from 'lucide-react';
+import type { LessonQuiz } from '@/lib/lessonStore';
 
 interface QuizModalProps {
   isOpen: boolean;
   onClose: () => void;
   onComplete: (correct: boolean) => void;
+  title?: string;
+  emoji?: string;
+  questions?: LessonQuiz[];
 }
 
-const quizQuestions = [
+const defaultQuestions: LessonQuiz[] = [
   {
     question: 'Why is water conservation important?',
     options: [
@@ -20,36 +24,25 @@ const quizQuestions = [
       { id: 'D', text: 'Conservation wastes more water', correct: false },
     ],
   },
-  {
-    question: 'Which is a good way to save water?',
-    options: [
-      { id: 'A', text: 'Leave the tap running while brushing teeth', correct: false },
-      { id: 'B', text: 'Take 30-minute showers daily', correct: false },
-      { id: 'C', text: 'Fix leaking taps and use a bucket for bathing', correct: true },
-      { id: 'D', text: 'Water the garden at noon when it\'s hottest', correct: false },
-    ],
-  },
-  {
-    question: 'What is rainwater harvesting?',
-    options: [
-      { id: 'A', text: 'Dumping rainwater into drains', correct: false },
-      { id: 'B', text: 'Collecting and storing rainwater for later use', correct: true },
-      { id: 'C', text: 'Selling rainwater commercially', correct: false },
-      { id: 'D', text: 'Preventing rain from falling', correct: false },
-    ],
-  },
 ];
 
-export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
+export const QuizModal = ({
+  isOpen,
+  onClose,
+  onComplete,
+  title = 'Water Conservation Quiz 💧',
+  emoji = '💧',
+  questions = defaultQuestions,
+}: QuizModalProps) => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [answered, setAnswered] = useState(false);
   const [lastAnswerCorrect, setLastAnswerCorrect] = useState(false);
   const [score, setScore] = useState(0);
 
-  const currentQuestion = quizQuestions[currentQuestionIndex];
-  const progress = ((currentQuestionIndex + 1) / quizQuestions.length) * 100;
-  const isLastQuestion = currentQuestionIndex === quizQuestions.length - 1;
+  const currentQuestion = questions[currentQuestionIndex];
+  const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+  const isLastQuestion = currentQuestionIndex === questions.length - 1;
 
   const resetQuiz = () => {
     setCurrentQuestionIndex(0);
@@ -74,7 +67,7 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
 
   const handleNext = () => {
     if (isLastQuestion) {
-      onComplete(score >= Math.ceil(quizQuestions.length / 2));
+      onComplete(score >= Math.ceil(questions.length / 2));
       resetQuiz();
       return;
     }
@@ -91,18 +84,18 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
       <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto bg-background sm:max-h-[85vh]" onPointerDownOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="flex items-center text-2xl font-bold">
-            <Droplets className="mr-3 h-7 w-7 text-primary" />
-            Water Conservation Quiz 💧
+            <span className="mr-3 text-2xl">{emoji}</span>
+            {title}
           </DialogTitle>
           <DialogDescription className="mt-2 text-center text-muted-foreground sm:text-left">
-            Test your water-saving knowledge! Complete all {quizQuestions.length} questions.
+            Test your knowledge! Complete all {questions.length} questions.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6">
           <div className="flex items-center space-x-3 rounded-xl bg-muted/30 p-4">
             <span className="text-sm font-bold text-primary">
-              Question {currentQuestionIndex + 1} of {quizQuestions.length}
+              Question {currentQuestionIndex + 1} of {questions.length}
             </span>
             <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
               <div className="h-3 rounded-full bg-primary transition-all duration-300 ease-out" style={{ width: `${progress}%` }} />
@@ -153,12 +146,12 @@ export const QuizModal = ({ isOpen, onClose, onComplete }: QuizModalProps) => {
                     {lastAnswerCorrect ? (
                       <div className="flex items-center gap-3">
                         <CheckCircle className="h-8 w-8 text-primary" />
-                        <span className="text-xl font-bold">Great! You are saving water 💧</span>
+                        <span className="text-xl font-bold">Great job! Keep learning! 🌟</span>
                       </div>
                     ) : (
                       <div className="flex items-center gap-3">
                         <XCircle className="h-8 w-8 text-destructive" />
-                        <span className="text-xl font-bold">Learn and try again to save water better!</span>
+                        <span className="text-xl font-bold">Learn and try again! 💪</span>
                       </div>
                     )}
                   </div>
