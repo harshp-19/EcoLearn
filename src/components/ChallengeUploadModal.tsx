@@ -5,13 +5,22 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Upload, X, CheckCircle, ArrowLeft, ArrowRight } from 'lucide-react';
 
+interface Challenge {
+  id: number;
+  title: string;
+  description: string;
+  points: number;
+}
+
 interface ChallengeUploadModalProps {
   isOpen: boolean;
   onClose: () => void;
   onUpload: (file: File, challengeId: number, challengeTitle: string, description: string, points: number) => void;
+  challenges?: Challenge[];
+  lessonTitle?: string;
 }
 
-const challenges = [
+const defaultChallenges: Challenge[] = [
   { id: 1, title: 'Turn Off Tap', description: 'Turn off the tap while brushing or washing hands', points: 15 },
   { id: 2, title: 'Bucket Bath', description: 'Take a bucket bath instead of a shower', points: 20 },
   { id: 3, title: 'Fix Leak', description: 'Fix a leaking tap or pipe at home', points: 25 },
@@ -19,7 +28,13 @@ const challenges = [
   { id: 5, title: 'Rainwater Collection', description: 'Collect rainwater in a container for later use', points: 22 },
 ];
 
-export const ChallengeUploadModal = ({ isOpen, onClose, onUpload }: ChallengeUploadModalProps) => {
+export const ChallengeUploadModal = ({
+  isOpen,
+  onClose,
+  onUpload,
+  challenges = defaultChallenges,
+  lessonTitle = 'Water Saving',
+}: ChallengeUploadModalProps) => {
   const [step, setStep] = useState<'select' | 'upload'>('select');
   const [selectedChallenge, setSelectedChallenge] = useState<number | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -57,10 +72,10 @@ export const ChallengeUploadModal = ({ isOpen, onClose, onUpload }: ChallengeUpl
       <DialogContent className="bg-background max-w-lg max-h-[85vh] overflow-y-auto" onPointerDownOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle className="text-xl font-bold">
-            {step === 'select' ? '💧 Choose a Water Saving Challenge' : '📸 Upload Your Proof'}
+            {step === 'select' ? `🎯 Choose a ${lessonTitle} Challenge` : '📸 Upload Your Proof'}
           </DialogTitle>
           <DialogDescription>
-            {step === 'select' ? 'Pick a water-saving challenge to complete' : `Challenge: ${challenges.find(c => c.id === selectedChallenge)?.title}`}
+            {step === 'select' ? `Pick a ${lessonTitle.toLowerCase()} challenge to complete` : `Challenge: ${challenges.find(c => c.id === selectedChallenge)?.title}`}
           </DialogDescription>
         </DialogHeader>
 
