@@ -6,13 +6,13 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Leaf, Trophy, Upload, Play, Award, Target, TreePine, Home, Sun,
-  Users, LogOut, Clock, CheckCircle, XCircle, FileText, Flame, Lightbulb, ListChecks, BookOpen
+  Users, LogOut, Clock, CheckCircle, XCircle, FileText, Flame, Lightbulb, ListChecks, BookOpen, Snowflake, Zap
 } from 'lucide-react';
 import ecoLearnLogo from '@/assets/ecolearn-logo.jpg';
 import { QuizModal } from '@/components/QuizModal';
 import { ChallengeUploadModal } from '@/components/ChallengeUploadModal';
 import { LessonPath } from '@/components/LessonPath';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
 import {
   addSubmission, addPoints, getSubmissionsByStudent, initStudentPoints,
@@ -21,19 +21,22 @@ import {
 import {
   ALL_BADGES, getUnlockedBadges, getQuizzesCompleted, incrementQuizzes,
   checkAndUnlockBadges, recordActivity, getStreak, getDailyMissions,
-  completeMission, getDailyEcoTip, type DailyMission,
+  completeMission, getDailyEcoTip, type DailyMission, getStreakInfo,
+  isDoublePointsDay, type StreakResult,
 } from '@/lib/gamificationStore';
 import {
   LESSONS, type LessonDef, markQuizCompleted, markChallengeSubmitted,
   getCompletedLessonsCount,
 } from '@/lib/lessonStore';
+import { getCurrentUser, logout } from '@/lib/authStore';
 
 const BASE_POINTS = 85;
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
-  const location = useLocation();
-  const userName = (location.state as any)?.userName || 'Aarav';
+  const user = getCurrentUser();
+  const userName = user?.name || 'Aarav';
+  const userAvatar = user?.avatar || '';
 
   useEffect(() => { initStudentPoints(userName, BASE_POINTS); }, [userName]);
 
@@ -49,16 +52,34 @@ const StudentDashboard = () => {
   const [dailyMissions, setDailyMissions] = useState<DailyMission[]>(() => getDailyMissions(userName));
   const [activeLesson, setActiveLesson] = useState<LessonDef>(LESSONS[0]);
   const [completedLessons, setCompletedLessons] = useState(() => getCompletedLessonsCount(userName));
+  const [streakInfo, setStreakInfo] = useState(() => getStreakInfo(userName));
+  const [doublePoints] = useState(() => isDoublePointsDay());
   const ecoTip = getDailyEcoTip();
 
   useEffect(() => {
     const result = recordActivity(userName);
     setStreak(result.streakCount);
-    if (result.increased && result.streakCount > 1) {
-      addPoints(userName, 2);
-      toast({ title: `🔥 ${result.streakCount} day streak!`, description: '+2 bonus points for daily activity!' });
+    setStreakInfo(getStreakInfo(userName));
+
+    if (result.streakBroken) {
+      toast({ title: '💔 Streak Lost!', description: 'Your streak was reset. Stay active daily!', variant: 'destructive' });
+    } else if (result.freezeUsed) {
+      toast({ title: '❄️ Streak Freeze Used!', description: 'You missed a day but your streak is saved!' });
+    } else if (result.increased && result.streakCount > 1) {
+      const bonusPoints = doublePoints ? 4 : 2;
+      addPoints(userName, bonusPoints);
+      toast({
+        title: `🔥 ${result.streakCount} day streak!`,
+        description: `+${bonusPoints} bonus points${doublePoints ? ' (2x Double Points Day!)' : ''}`
+      });
+    }
+
+    if (doublePoints) {
+      toast({ title: '⚡ Double Points Day!', description: 'All points earned today are doubled!' });
     }
   }, [userName]);
+
+  const getPointsMultiplier = () => doublePoints ? 2 : 1;
 
   const refreshData = useCallback(() => {
     setEcoPoints(getStudentPoints(userName, 0) || BASE_POINTS);
@@ -66,6 +87,7 @@ const StudentDashboard = () => {
     setUnlockedBadgeIds(getUnlockedBadges(userName));
     setDailyMissions(getDailyMissions(userName));
     setCompletedLessons(getCompletedLessonsCount(userName));
+    setStreakInfo(getStreakInfo(userName));
   }, [userName]);
 
   useEffect(() => {
@@ -112,15 +134,16 @@ const StudentDashboard = () => {
 
   const handleQuizComplete = (correct: boolean) => {
     if (correct) {
-      addPoints(userName, 5);
+      const pts = 5 * getPointsMultiplier();
+      addPoints(userName, pts);
       const newCount = incrementQuizzes(userName);
       setQuizzesCompleted(newCount);
-      setEcoPoints(prev => prev + 5);
+      setEcoPoints(prev => prev + pts);
       markQuizCompleted(userName, activeLesson.id);
       const streakResult = recordActivity(userName);
       setStreak(streakResult.streakCount);
       setShowCelebration(true);
-      toast({ title: '🎉 Awesome! Correct Answer!', description: `+5 eco-points earned! 🌟 Streak: ${streakResult.streakCount} days` });
+      toast({ title: '🎉 Awesome! Correct Answer!', description: `+${pts} eco-points earned!${doublePoints ? ' (2x!)' : ''} 🌟 Streak: ${streakResult.streakCount} days` });
       setTimeout(() => setShowCelebration(false), 1000);
       runBadgeCheck();
       refreshData();
@@ -147,10 +170,11 @@ const StudentDashboard = () => {
   const handleCompleteMission = (missionId: number) => {
     const updated = completeMission(userName, missionId);
     setDailyMissions(updated);
-    addPoints(userName, 3);
-    setEcoPoints(prev => prev + 3);
+    const pts = 3 * getPointsMultiplier();
+    addPoints(userName, pts);
+    setEcoPoints(prev => prev + pts);
     recordActivity(userName);
-    toast({ title: '✅ Mission Complete!', description: '+3 eco-points earned!' });
+    toast({ title: '✅ Mission Complete!', description: `+${pts} eco-points earned!${doublePoints ? ' (2x!)' : ''}` });
     runBadgeCheck();
   };
 
@@ -159,7 +183,10 @@ const StudentDashboard = () => {
     setIsVideoPlaying(false);
   };
 
-  const handleLogout = () => navigate('/');
+  const handleLogout = () => {
+    logout();
+    navigate('/');
+  };
 
   const getStatusBadge = (status: Submission['status']) => {
     switch (status) {
@@ -173,6 +200,14 @@ const StudentDashboard = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-teal-50 to-blue-50">
+      {/* Double Points Banner */}
+      {doublePoints && (
+        <div className="bg-gradient-to-r from-yellow-400 via-orange-400 to-yellow-400 text-white text-center py-2 font-bold text-sm animate-pulse-soft">
+          <Zap className="w-4 h-4 inline mr-1" />
+          ⚡ DOUBLE POINTS DAY — All points earned today are 2x! ⚡
+        </div>
+      )}
+
       {/* Header */}
       <header className="glass-card m-4 mb-6">
         <div className="flex items-center justify-between p-4">
@@ -186,14 +221,22 @@ const StudentDashboard = () => {
               <span className="font-bold text-primary text-xl">{ecoPoints}</span>
               <span className="text-sm font-medium text-primary/80">pts ✨</span>
             </div>
+            {/* Streak with freeze info */}
             <div className="flex items-center space-x-1 bg-accent/10 rounded-full px-3 py-1">
               <Flame className="w-4 h-4 text-orange-500" />
               <span className="text-sm font-semibold text-accent">{streak} day streak!</span>
+              {streakInfo.freezeAvailable && !streakInfo.freezeUsed && (
+                <Snowflake className="w-3 h-3 text-blue-400 ml-1" title="Streak freeze available" />
+              )}
             </div>
             <div className="flex items-center space-x-2">
-              <div className="w-10 h-10 rounded-full border-2 border-primary/20 bg-primary/10 flex items-center justify-center text-sm font-bold text-primary">
-                {userName[0]?.toUpperCase()}
-              </div>
+              {userAvatar ? (
+                <img src={userAvatar} alt={userName} className="w-10 h-10 rounded-full border-2 border-primary/20" />
+              ) : (
+                <div className="w-10 h-10 rounded-full border-2 border-primary/20 bg-primary/10 flex items-center justify-center text-sm font-bold text-primary">
+                  {userName[0]?.toUpperCase()}
+                </div>
+              )}
               <div className="hidden md:block">
                 <p className="font-semibold">{userName}</p>
                 <p className="text-sm text-muted-foreground">Level: {currentLevel.name}</p>
@@ -270,11 +313,59 @@ const StudentDashboard = () => {
               </div>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button onClick={() => setShowQuizModal(true)} className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90">
-                  {activeLesson.emoji} Take {activeLesson.title} Quiz (+5 pts)
+                  {activeLesson.emoji} Take {activeLesson.title} Quiz (+{5 * getPointsMultiplier()} pts)
                 </Button>
                 <Button onClick={() => setShowUploadModal(true)} className="flex-1 bg-secondary text-secondary-foreground hover:bg-secondary/90">
                   <Upload className="w-4 h-4 mr-2" />📸 Upload {activeLesson.title} Action
                 </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Streak Card */}
+          <Card className="glass-card border-orange-200/50">
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between">
+                <span className="flex items-center">
+                  <Flame className="w-5 h-5 mr-2 text-orange-500" />
+                  Streak & Bonuses
+                </span>
+                {doublePoints && (
+                  <Badge className="bg-yellow-100 text-yellow-800 border-yellow-300">
+                    <Zap className="w-3 h-3 mr-1" /> 2x Points Today!
+                  </Badge>
+                )}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-3 gap-4">
+                <div className="text-center p-4 rounded-xl bg-orange-50 border border-orange-200/50">
+                  <Flame className="w-8 h-8 mx-auto text-orange-500 mb-2" />
+                  <div className="text-3xl font-bold text-orange-600">{streak}</div>
+                  <p className="text-xs text-muted-foreground font-medium">Day Streak</p>
+                </div>
+                <div className="text-center p-4 rounded-xl bg-blue-50 border border-blue-200/50">
+                  <Snowflake className="w-8 h-8 mx-auto text-blue-400 mb-2" />
+                  <div className="text-xl font-bold text-blue-600">
+                    {streakInfo.freezeAvailable && !streakInfo.freezeUsed ? '✅ Ready' : '❌ Used'}
+                  </div>
+                  <p className="text-xs text-muted-foreground font-medium">Streak Freeze</p>
+                </div>
+                <div className="text-center p-4 rounded-xl bg-purple-50 border border-purple-200/50">
+                  <Target className="w-8 h-8 mx-auto text-purple-500 mb-2" />
+                  <div className="text-sm font-bold text-purple-600">
+                    {streak >= 30 ? '🏆 Eco Legend!' : streak >= 7 ? '🔥 Week Warrior!' : `${7 - streak} days to badge`}
+                  </div>
+                  <p className="text-xs text-muted-foreground font-medium">Next Milestone</p>
+                </div>
+              </div>
+              {/* Streak progress bar */}
+              <div className="mt-4">
+                <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                  <span>Progress to {streak < 7 ? '7-day' : '30-day'} milestone</span>
+                  <span>{streak}/{streak < 7 ? 7 : 30} days</span>
+                </div>
+                <Progress value={(streak / (streak < 7 ? 7 : 30)) * 100} className="h-2" />
               </div>
             </CardContent>
           </Card>
@@ -296,7 +387,7 @@ const StudentDashboard = () => {
                         onCheckedChange={() => !mission.completed && handleCompleteMission(mission.id)} />
                       <span className={`text-sm font-medium ${mission.completed ? 'line-through text-muted-foreground' : ''}`}>{mission.text}</span>
                     </div>
-                    <span className="text-xs font-bold text-primary">+{mission.points} pts</span>
+                    <span className="text-xs font-bold text-primary">+{mission.points * getPointsMultiplier()} pts</span>
                   </div>
                 ))}
               </div>
