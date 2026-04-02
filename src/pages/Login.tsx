@@ -3,30 +3,37 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { BookOpen, Leaf, Users, GraduationCap } from 'lucide-react';
+import { BookOpen, Leaf, Users, GraduationCap, Chrome } from 'lucide-react';
 import heroBackground from '@/assets/hero-background.jpg';
 import ecoLearnLogo from '@/assets/ecolearn-logo.jpg';
+import { loginOrSignup, loginWithGoogle } from '@/lib/authStore';
+import { toast } from '@/hooks/use-toast';
 
 const Login = () => {
   const [role, setRole] = useState<'student' | 'teacher'>('student');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [isSignup, setIsSignup] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     if (email && password && name) {
-      if (role === 'student') {
-        navigate('/student', { state: { userName: name } });
-      } else {
-        navigate('/teacher', { state: { userName: name } });
-      }
+      loginOrSignup({ name, email, role });
+      toast({ title: `Welcome, ${name}! 🌿`, description: `Logged in as ${role}` });
+      navigate(role === 'student' ? '/student' : '/teacher');
     }
   };
 
+  const handleGoogleSignIn = () => {
+    const user = loginWithGoogle(role);
+    toast({ title: `Welcome, ${user.name}! 🌿`, description: `Signed in with Google as ${role}` });
+    navigate(role === 'student' ? '/student' : '/teacher');
+  };
+
   return (
-    <div 
+    <div
       className="min-h-screen flex items-center justify-center p-4 relative"
       style={{
         backgroundImage: `linear-gradient(rgba(22, 163, 74, 0.1), rgba(15, 118, 110, 0.2)), url(${heroBackground})`,
@@ -58,7 +65,7 @@ const Login = () => {
               <p className="text-sm text-muted-foreground">Gamified Environmental Learning</p>
             </div>
           </div>
-          
+
           {/* Role Selection Toggle */}
           <div className="flex rounded-xl p-1 bg-muted/50 backdrop-blur-sm">
             <button
@@ -89,48 +96,72 @@ const Login = () => {
         </CardHeader>
 
         <CardContent className="space-y-4">
+          {/* Google Sign In */}
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full py-5 font-semibold text-base border-2 hover:bg-muted/50 transition-all duration-300"
+            onClick={handleGoogleSignIn}
+          >
+            <Chrome className="w-5 h-5 mr-3" />
+            Continue with Google
+          </Button>
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-muted-foreground/20" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background/80 backdrop-blur-sm px-3 text-muted-foreground">
+                or {isSignup ? 'sign up' : 'login'} with email
+              </span>
+            </div>
+          </div>
+
           <form onSubmit={handleLogin} className="space-y-4">
-            <div className="space-y-2">
-              <Input
-                type="text"
-                placeholder="Your name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="bg-white/50 backdrop-blur-sm border-white/20 focus:border-primary/50 transition-all duration-300"
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Input
-                type="email"
-                placeholder="Email address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="bg-white/50 backdrop-blur-sm border-white/20 focus:border-primary/50 transition-all duration-300"
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="bg-white/50 backdrop-blur-sm border-white/20 focus:border-primary/50 transition-all duration-300"
-                required
-              />
-            </div>
-            
-            <Button 
-              type="submit" 
+            <Input
+              type="text"
+              placeholder="Your name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="bg-white/50 backdrop-blur-sm border-white/20 focus:border-primary/50 transition-all duration-300"
+              required
+            />
+            <Input
+              type="email"
+              placeholder="Email address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="bg-white/50 backdrop-blur-sm border-white/20 focus:border-primary/50 transition-all duration-300"
+              required
+            />
+            <Input
+              type="password"
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="bg-white/50 backdrop-blur-sm border-white/20 focus:border-primary/50 transition-all duration-300"
+              required
+            />
+
+            <Button
+              type="submit"
               className="w-full py-4 font-bold text-lg bg-primary hover:bg-primary/90 text-primary-foreground transition-colors duration-200"
             >
-              {role === 'student' ? 'Start Learning as Student' : 'Login as a Teacher'}
+              {role === 'student'
+                ? isSignup ? 'Sign Up as Student' : 'Start Learning as Student'
+                : isSignup ? 'Sign Up as Teacher' : 'Login as Teacher'}
             </Button>
           </form>
-          
+
           <div className="text-center text-sm text-muted-foreground">
-            <p>Demo credentials: any email/password combination works</p>
+            <button
+              type="button"
+              onClick={() => setIsSignup(!isSignup)}
+              className="text-primary hover:underline font-medium"
+            >
+              {isSignup ? 'Already have an account? Login' : "Don't have an account? Sign Up"}
+            </button>
           </div>
         </CardContent>
       </Card>
