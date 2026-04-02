@@ -24,6 +24,8 @@ export const ALL_BADGES: BadgeDef[] = [
   { id: 'water-saver', emoji: '💧', name: 'Water Saver', description: 'Get 3 challenges approved', check: (s) => s.challengesApproved >= 3 },
   { id: 'eco-hero', emoji: '🌍', name: 'Eco Hero', description: 'Earn 100 eco-points', check: (s) => s.totalPoints >= 100 },
   { id: 'green-champion', emoji: '⚡', name: 'Green Champion', description: 'Earn 500 eco-points', check: (s) => s.totalPoints >= 500 },
+  { id: 'streak-7', emoji: '🔥', name: 'Week Warrior', description: '7-day streak', check: (s) => s.streakCount >= 7 },
+  { id: 'streak-30', emoji: '🏆', name: 'Eco Legend', description: '30-day streak', check: (s) => s.streakCount >= 30 },
 ];
 
 const BADGES_KEY = 'ecolearn_badges';
@@ -66,67 +68,147 @@ export function checkAndUnlockBadges(studentName: string, stats: PlayerStats): s
   return newlyUnlocked;
 }
 
-// ── Streak ──
+// ── Advanced Streak ──
 
 const STREAK_KEY = 'ecolearn_streak';
 
 interface StreakData {
   lastActiveDate: string; // YYYY-MM-DD
   streakCount: number;
+  freezeUsed: boolean;
+  freezeAvailable: boolean; // resets weekly
+  lastFreezeReset: string; // YYYY-MM-DD of last reset
 }
 
 function todayStr(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+function yesterdayStr(): string {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+
+function twoDaysAgoStr(): string {
+  const d = new Date();
+  d.setDate(d.getDate() - 2);
+  return d.toISOString().slice(0, 10);
+}
+
 function getStreakData(studentName: string): StreakData {
   try {
     const raw = localStorage.getItem(`${STREAK_KEY}_${studentName.toLowerCase()}`);
-    return raw ? JSON.parse(raw) : { lastActiveDate: '', streakCount: 0 };
-  } catch { return { lastActiveDate: '', streakCount: 0 }; }
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        lastActiveDate: parsed.lastActiveDate || '',
+        streakCount: parsed.streakCount || 0,
+        freezeUsed: parsed.freezeUsed || false,
+        freezeAvailable: parsed.freezeAvailable !== undefined ? parsed.freezeAvailable : true,
+        lastFreezeReset: parsed.lastFreezeReset || '',
+      };
+    }
+    return { lastActiveDate: '', streakCount: 0, freezeUsed: false, freezeAvailable: true, lastFreezeReset: '' };
+  } catch { return { lastActiveDate: '', streakCount: 0, freezeUsed: false, freezeAvailable: true, lastFreezeReset: '' }; }
 }
 
 function saveStreakData(studentName: string, data: StreakData) {
   localStorage.setItem(`${STREAK_KEY}_${studentName.toLowerCase()}`, JSON.stringify(data));
 }
 
-/** Call on any activity. Returns { streakCount, increased } */
-export function recordActivity(studentName: string): { streakCount: number; increased: boolean } {
-  const data = getStreakData(studentName);
-  const today = todayStr();
+// Reset freeze availability weekly (every Sunday)
+function maybeResetFreeze(data: StreakData): StreakData {
+  const today = new Date();
+  if (today.getDay() === 0 && data.lastFreezeReset !== todayStr()) {
+    return { ...data, freezeAvailable: true, freezeUsed: false, lastFreezeReset: todayStr() };
+  }
+  return data;
+}
 
+export interface StreakResult {
+  streakCount: number;
+  increased: boolean;
+  freezeUsed: boolean;
+  freezeAvailable: boolean;
+  streakBroken: boolean;
+  isDoublePointsDay: boolean;
+}
+
+/** Call on any activity. Returns streak info */
+export function recordActivity(studentName: string): StreakResult {
+  let data = getStreakData(studentName);
+  data = maybeResetFreeze(data);
+  const today = todayStr();
+  const yesterday = yesterdayStr();
+  const twoDaysAgo = twoDaysAgoStr();
+
+  // Already active today
   if (data.lastActiveDate === today) {
-    return { streakCount: data.streakCount, increased: false };
+    saveStreakData(studentName, data);
+    return {
+      streakCount: data.streakCount,
+      increased: false,
+      freezeUsed: data.freezeUsed,
+      freezeAvailable: data.freezeAvailable,
+      streakBroken: false,
+      isDoublePointsDay: isDoublePointsDay(),
+    };
   }
 
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  const yesterdayStr = yesterday.toISOString().slice(0, 10);
-
+  let streakBroken = false;
   let newStreak: number;
-  if (data.lastActiveDate === yesterdayStr) {
+
+  if (data.lastActiveDate === yesterday) {
+    // Consecutive day
     newStreak = data.streakCount + 1;
+  } else if (data.lastActiveDate === twoDaysAgo && data.freezeAvailable && !data.freezeUsed) {
+    // Missed 1 day — use streak freeze
+    newStreak = data.streakCount + 1;
+    data.freezeUsed = true;
+    data.freezeAvailable = false;
   } else if (data.lastActiveDate === '') {
     newStreak = 1;
   } else {
-    newStreak = 1; // reset
+    // Streak broken
+    newStreak = 1;
+    streakBroken = data.streakCount > 1;
   }
 
-  saveStreakData(studentName, { lastActiveDate: today, streakCount: newStreak });
-  return { streakCount: newStreak, increased: true };
+  data.lastActiveDate = today;
+  data.streakCount = newStreak;
+  saveStreakData(studentName, data);
+
+  return {
+    streakCount: newStreak,
+    increased: true,
+    freezeUsed: data.freezeUsed,
+    freezeAvailable: data.freezeAvailable,
+    streakBroken,
+    isDoublePointsDay: isDoublePointsDay(),
+  };
 }
 
 export function getStreak(studentName: string): number {
   const data = getStreakData(studentName);
   const today = todayStr();
-  const yesterday = new Date();
-  yesterday.setDate(yesterday.getDate() - 1);
-  const yesterdayS = yesterday.toISOString().slice(0, 10);
-
-  if (data.lastActiveDate === today || data.lastActiveDate === yesterdayS) {
+  const yesterday = yesterdayStr();
+  if (data.lastActiveDate === today || data.lastActiveDate === yesterday) {
     return data.streakCount;
   }
   return 0; // expired
+}
+
+export function getStreakInfo(studentName: string): StreakData {
+  let data = getStreakData(studentName);
+  data = maybeResetFreeze(data);
+  return data;
+}
+
+/** Double Points Day — deterministic: based on day-of-year mod 7 */
+export function isDoublePointsDay(): boolean {
+  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
+  return dayOfYear % 7 === 3; // Every 7 days, one is a double points day
 }
 
 // ── Daily Missions ──
@@ -165,7 +247,6 @@ export function getDailyMissions(studentName: string): DailyMission[] {
   const stored = getDailyMissionsRaw(studentName);
   if (stored && stored.date === today) return stored.missions;
 
-  // Generate 3 random missions for today
   const shuffled = [...MISSION_POOL].sort(() => Math.random() - 0.5);
   const missions: DailyMission[] = shuffled.slice(0, 3).map((text, i) => ({
     id: i,
