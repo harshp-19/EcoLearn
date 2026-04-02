@@ -106,6 +106,7 @@ const TeacherDashboard = () => {
   };
 
   const handleLogout = () => {
+    import('@/lib/authStore').then(({ logout: logoutFn }) => logoutFn());
     navigate('/');
   };
 

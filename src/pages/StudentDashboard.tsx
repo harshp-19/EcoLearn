@@ -226,7 +226,7 @@ const StudentDashboard = () => {
               <Flame className="w-4 h-4 text-orange-500" />
               <span className="text-sm font-semibold text-accent">{streak} day streak!</span>
               {streakInfo.freezeAvailable && !streakInfo.freezeUsed && (
-                <Snowflake className="w-3 h-3 text-blue-400 ml-1" title="Streak freeze available" />
+                <span title="Streak freeze available"><Snowflake className="w-3 h-3 text-blue-400 ml-1" /></span>
               )}
             </div>
             <div className="flex items-center space-x-2">
