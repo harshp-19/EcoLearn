@@ -223,13 +223,31 @@ const StudentDashboard = () => {
               <span className="text-sm font-medium text-primary/80">pts ✨</span>
             </div>
             {/* Streak with freeze info */}
-            <div className="flex items-center space-x-1 bg-accent/10 rounded-full px-3 py-1">
-              <Flame className="w-4 h-4 text-orange-500" />
-              <span className="text-sm font-semibold text-accent">{streak} day streak!</span>
-              {streakInfo.freezeAvailable && !streakInfo.freezeUsed && (
-                <span title="Streak freeze available"><Snowflake className="w-3 h-3 text-blue-400 ml-1" /></span>
-              )}
-            </div>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className={`flex items-center space-x-1 rounded-full px-3 py-1 transition-all duration-500 ${
+                    streakInfo.lastActiveDate === new Date().toISOString().slice(0, 10)
+                      ? 'bg-emerald-100 border border-emerald-300'
+                      : 'bg-red-100 border border-red-300 animate-pulse'
+                  }`}>
+                    <Flame className={`w-4 h-4 transition-transform duration-300 ${streak > 0 ? 'text-orange-500 animate-bounce' : 'text-muted-foreground'}`} />
+                    <span className={`text-sm font-semibold ${
+                      streakInfo.lastActiveDate === new Date().toISOString().slice(0, 10) ? 'text-emerald-700' : 'text-red-600'
+                    }`}>
+                      {streak > 0 ? `${streak} 🔥` : 'No streak'}
+                    </span>
+                    {streakInfo.freezeAvailable && !streakInfo.freezeUsed && (
+                      <Snowflake className="w-3 h-3 text-blue-400 ml-1" />
+                    )}
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-[220px] text-center">
+                  <p className="font-semibold">🔥 Streak Benefits</p>
+                  <p className="text-xs mt-1">+2 bonus points daily • Unlock badges at 7 & 30 days • Freeze saves 1 missed day</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
             <div className="flex items-center space-x-2">
               {userAvatar ? (
                 <img src={userAvatar} alt={userName} className="w-10 h-10 rounded-full border-2 border-primary/20" />
