@@ -31,6 +31,16 @@ const App = () => (
               <TeacherDashboard />
             </ProtectedRoute>
           } />
+          <Route path="/rewards" element={
+            <ProtectedRoute requiredRole="student">
+              <RewardsStore />
+            </ProtectedRoute>
+          } />
+          <Route path="/leaderboard" element={
+            <ProtectedRoute requiredRole="student">
+              <Leaderboard />
+            </ProtectedRoute>
+          } />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </HashRouter>
