@@ -6,8 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Leaf, Trophy, Upload, Play, Award, Target, TreePine, Home, Sun,
-  Users, LogOut, Clock, CheckCircle, XCircle, FileText, Flame, Lightbulb, ListChecks, BookOpen, Snowflake, Zap
+  Users, LogOut, Clock, CheckCircle, XCircle, FileText, Flame, Lightbulb, ListChecks, BookOpen, Snowflake, Zap, Info
 } from 'lucide-react';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import ecoLearnLogo from '@/assets/ecolearn-logo.jpg';
 import { QuizModal } from '@/components/QuizModal';
 import { ChallengeUploadModal } from '@/components/ChallengeUploadModal';
@@ -222,13 +223,31 @@ const StudentDashboard = () => {
               <span className="text-sm font-medium text-primary/80">pts ✨</span>
             </div>
             {/* Streak with freeze info */}
-            <div className="flex items-center space-x-1 bg-accent/10 rounded-full px-3 py-1">
-              <Flame className="w-4 h-4 text-orange-500" />
-              <span className="text-sm font-semibold text-accent">{streak} day streak!</span>
-              {streakInfo.freezeAvailable && !streakInfo.freezeUsed && (
-                <span title="Streak freeze available"><Snowflake className="w-3 h-3 text-blue-400 ml-1" /></span>
-              )}
-            </div>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <div className={`flex items-center space-x-1 rounded-full px-3 py-1 transition-all duration-500 ${
+                    streakInfo.lastActiveDate === new Date().toISOString().slice(0, 10)
+                      ? 'bg-emerald-100 border border-emerald-300'
+                      : 'bg-red-100 border border-red-300 animate-pulse'
+                  }`}>
+                    <Flame className={`w-4 h-4 transition-transform duration-300 ${streak > 0 ? 'text-orange-500 animate-bounce' : 'text-muted-foreground'}`} />
+                    <span className={`text-sm font-semibold ${
+                      streakInfo.lastActiveDate === new Date().toISOString().slice(0, 10) ? 'text-emerald-700' : 'text-red-600'
+                    }`}>
+                      {streak > 0 ? `${streak} 🔥` : 'No streak'}
+                    </span>
+                    {streakInfo.freezeAvailable && !streakInfo.freezeUsed && (
+                      <Snowflake className="w-3 h-3 text-blue-400 ml-1" />
+                    )}
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent side="bottom" className="max-w-[220px] text-center">
+                  <p className="font-semibold">🔥 Streak Benefits</p>
+                  <p className="text-xs mt-1">+2 bonus points daily • Unlock badges at 7 & 30 days • Freeze saves 1 missed day</p>
+                </TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
             <div className="flex items-center space-x-2">
               {userAvatar ? (
                 <img src={userAvatar} alt={userName} className="w-10 h-10 rounded-full border-2 border-primary/20" />
@@ -323,49 +342,91 @@ const StudentDashboard = () => {
           </Card>
 
           {/* Streak Card */}
-          <Card className="glass-card border-orange-200/50">
+          <Card className={`glass-card transition-all duration-500 ${
+            streakInfo.lastActiveDate === new Date().toISOString().slice(0, 10)
+              ? 'border-emerald-300/60 shadow-emerald-100'
+              : 'border-red-300/60 shadow-red-100'
+          }`}>
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
                 <span className="flex items-center">
-                  <Flame className="w-5 h-5 mr-2 text-orange-500" />
+                  <Flame className={`w-5 h-5 mr-2 transition-all duration-500 ${streak > 0 ? 'text-orange-500' : 'text-muted-foreground'}`} />
                   Streak & Bonuses
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Info className="w-4 h-4 ml-2 text-muted-foreground cursor-help" />
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-[240px]">
+                        <p className="text-xs">Stay active daily to build your streak! Earn +2 bonus points per day, unlock badges at 7 & 30 days, and use Streak Freeze to skip one day without losing progress.</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
                 </span>
-                {doublePoints && (
-                  <Badge className="bg-yellow-100 text-yellow-800 border-yellow-300">
-                    <Zap className="w-3 h-3 mr-1" /> 2x Points Today!
-                  </Badge>
-                )}
+                <div className="flex items-center gap-2">
+                  {streakInfo.lastActiveDate !== new Date().toISOString().slice(0, 10) && streak > 0 && (
+                    <Badge variant="destructive" className="animate-pulse text-xs">
+                      ⚠️ Complete an activity to keep your streak!
+                    </Badge>
+                  )}
+                  {doublePoints && (
+                    <Badge className="bg-yellow-100 text-yellow-800 border-yellow-300">
+                      <Zap className="w-3 h-3 mr-1" /> 2x Points Today!
+                    </Badge>
+                  )}
+                </div>
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-3 gap-4">
-                <div className="text-center p-4 rounded-xl bg-orange-50 border border-orange-200/50">
-                  <Flame className="w-8 h-8 mx-auto text-orange-500 mb-2" />
-                  <div className="text-3xl font-bold text-orange-600">{streak}</div>
-                  <p className="text-xs text-muted-foreground font-medium">Day Streak</p>
+              {/* Prominent streak display */}
+              <div className={`text-center p-5 rounded-2xl mb-4 transition-all duration-500 ${
+                streakInfo.lastActiveDate === new Date().toISOString().slice(0, 10)
+                  ? 'bg-gradient-to-br from-emerald-50 to-green-100 border border-emerald-200'
+                  : 'bg-gradient-to-br from-red-50 to-orange-50 border border-red-200'
+              }`}>
+                <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full mb-2 ${
+                  streak > 0 ? 'bg-orange-100' : 'bg-muted'
+                }`}>
+                  <span className={`text-4xl transition-transform duration-700 inline-block ${showCelebration ? 'scale-125' : 'scale-100'}`}>🔥</span>
                 </div>
-                <div className="text-center p-4 rounded-xl bg-blue-50 border border-blue-200/50">
-                  <Snowflake className="w-8 h-8 mx-auto text-blue-400 mb-2" />
-                  <div className="text-xl font-bold text-blue-600">
-                    {streakInfo.freezeAvailable && !streakInfo.freezeUsed ? '✅ Ready' : '❌ Used'}
+                <div className={`text-4xl font-extrabold mb-1 transition-all duration-300 ${
+                  showCelebration ? 'scale-110' : 'scale-100'
+                } ${streakInfo.lastActiveDate === new Date().toISOString().slice(0, 10) ? 'text-emerald-700' : 'text-orange-600'}`}>
+                  {streak}
+                </div>
+                <p className="text-sm font-semibold text-muted-foreground">
+                  {streak === 0
+                    ? "Start your streak today!"
+                    : streak === 1
+                    ? "You're on a 1 day streak! 🌱"
+                    : `You're on a ${streak} day streak! 🔥`}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="text-center p-3 rounded-xl bg-blue-50 border border-blue-200/50">
+                  <Snowflake className="w-6 h-6 mx-auto text-blue-400 mb-1" />
+                  <div className="text-base font-bold text-blue-600">
+                    {streakInfo.freezeAvailable && !streakInfo.freezeUsed ? '❄️ Ready' : '✗ Used'}
                   </div>
                   <p className="text-xs text-muted-foreground font-medium">Streak Freeze</p>
                 </div>
-                <div className="text-center p-4 rounded-xl bg-purple-50 border border-purple-200/50">
-                  <Target className="w-8 h-8 mx-auto text-purple-500 mb-2" />
+                <div className="text-center p-3 rounded-xl bg-purple-50 border border-purple-200/50">
+                  <Target className="w-6 h-6 mx-auto text-purple-500 mb-1" />
                   <div className="text-sm font-bold text-purple-600">
-                    {streak >= 30 ? '🏆 Eco Legend!' : streak >= 7 ? '🔥 Week Warrior!' : `${7 - streak} days to badge`}
+                    {streak >= 30 ? '🏆 Eco Legend!' : streak >= 7 ? '🔥 Week Warrior!' : `${7 - streak} more day${7 - streak !== 1 ? 's' : ''} to badge!`}
                   </div>
                   <p className="text-xs text-muted-foreground font-medium">Next Milestone</p>
                 </div>
               </div>
+
               {/* Streak progress bar */}
               <div className="mt-4">
                 <div className="flex justify-between text-xs text-muted-foreground mb-1">
-                  <span>Progress to {streak < 7 ? '7-day' : '30-day'} milestone</span>
+                  <span>Progress to {streak < 7 ? '🏅 Week Warrior' : '🏆 Eco Legend'}</span>
                   <span>{streak}/{streak < 7 ? 7 : 30} days</span>
                 </div>
-                <Progress value={(streak / (streak < 7 ? 7 : 30)) * 100} className="h-2" />
+                <Progress value={(streak / (streak < 7 ? 7 : 30)) * 100} className="h-2.5" />
               </div>
             </CardContent>
           </Card>
