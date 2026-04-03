@@ -475,6 +475,17 @@ const StudentDashboard = () => {
 
         {/* Sidebar */}
         <div className="space-y-6">
+          {/* Quick Nav */}
+          <div className="grid grid-cols-2 gap-3">
+            <Button variant="outline" className="h-auto py-3 flex flex-col items-center gap-1 hover:bg-primary/5 hover:border-primary/30" onClick={() => navigate('/rewards')}>
+              <span className="text-lg">🎁</span>
+              <span className="text-xs font-medium">Rewards</span>
+            </Button>
+            <Button variant="outline" className="h-auto py-3 flex flex-col items-center gap-1 hover:bg-primary/5 hover:border-primary/30" onClick={() => navigate('/leaderboard')}>
+              <span className="text-lg">🏆</span>
+              <span className="text-xs font-medium">Leaderboard</span>
+            </Button>
+          </div>
           {/* Progress Level */}
           <Card className="glass-card">
             <CardHeader>

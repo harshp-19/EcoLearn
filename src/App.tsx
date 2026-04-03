@@ -6,6 +6,8 @@ import { HashRouter, Routes, Route } from "react-router-dom";
 import Login from "./pages/Login";
 import StudentDashboard from "./pages/StudentDashboard";
 import TeacherDashboard from "./pages/TeacherDashboard";
+import RewardsStore from "./pages/RewardsStore";
+import Leaderboard from "./pages/Leaderboard";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 
@@ -27,6 +29,16 @@ const App = () => (
           <Route path="/teacher" element={
             <ProtectedRoute requiredRole="teacher">
               <TeacherDashboard />
+            </ProtectedRoute>
+          } />
+          <Route path="/rewards" element={
+            <ProtectedRoute requiredRole="student">
+              <RewardsStore />
+            </ProtectedRoute>
+          } />
+          <Route path="/leaderboard" element={
+            <ProtectedRoute requiredRole="student">
+              <Leaderboard />
             </ProtectedRoute>
           } />
           <Route path="*" element={<NotFound />} />
