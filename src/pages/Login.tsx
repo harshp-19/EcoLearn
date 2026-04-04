@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { BookOpen, Leaf, Users, GraduationCap, Chrome } from 'lucide-react';
+import { BookOpen, Leaf, Users, GraduationCap } from 'lucide-react';
 import heroBackground from '@/assets/hero-background.jpg';
 import ecoLearnLogo from '@/assets/ecolearn-logo.jpg';
-import { loginOrSignup, loginWithGoogle } from '@/lib/authStore';
+import { loginOrSignup } from '@/lib/authStore';
 import { toast } from '@/hooks/use-toast';
 
 const Login = () => {
@@ -26,11 +26,6 @@ const Login = () => {
     }
   };
 
-  const handleGoogleSignIn = () => {
-    const user = loginWithGoogle(role);
-    toast({ title: `Welcome, ${user.name}! 🌿`, description: `Signed in with Google as ${role}` });
-    navigate(role === 'student' ? '/student' : '/teacher');
-  };
 
   return (
     <div
@@ -96,28 +91,6 @@ const Login = () => {
         </CardHeader>
 
         <CardContent className="space-y-4">
-          {/* Google Sign In */}
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full py-5 font-semibold text-base border-2 hover:bg-muted/50 transition-all duration-300"
-            onClick={handleGoogleSignIn}
-          >
-            <Chrome className="w-5 h-5 mr-3" />
-            Continue with Google
-          </Button>
-
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-muted-foreground/20" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background/80 backdrop-blur-sm px-3 text-muted-foreground">
-                or {isSignup ? 'sign up' : 'login'} with email
-              </span>
-            </div>
-          </div>
-
           <form onSubmit={handleLogin} className="space-y-4">
             <Input
               type="text"
