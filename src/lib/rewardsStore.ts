@@ -83,3 +83,11 @@ export function equipReward(studentName: string, rewardId: string) {
 
   saveRewardsData(studentName, data);
 }
+
+export function unequipCategory(studentName: string, category: 'theme' | 'avatar' | 'title') {
+  const data = getRewardsData(studentName);
+  if (category === 'theme') data.activeTheme = '';
+  else if (category === 'avatar') data.activeAvatar = '';
+  else if (category === 'title') data.activeTitle = '';
+  saveRewardsData(studentName, data);
+}
