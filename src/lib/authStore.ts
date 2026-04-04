@@ -77,17 +77,31 @@ export function loginOrSignup(params: {
 }
 
 export function loginWithGoogle(role: 'student' | 'teacher'): UserProfile {
-  // Simulated Google sign-in — generates a fake Google profile
+  // Check if there's a previously saved Google profile for this role
+  const savedKey = `ecolearn_google_profile_${role}`;
+  const savedProfile = localStorage.getItem(savedKey);
+  if (savedProfile) {
+    try {
+      const parsed = JSON.parse(savedProfile);
+      return loginOrSignup({
+        name: parsed.name,
+        email: parsed.email,
+        role,
+        avatar: parsed.avatar,
+      });
+    } catch { /* fall through to create new */ }
+  }
+
+  // First-time Google sign-in — generates a simulated profile
   const googleNames = ['Priya Sharma', 'Arjun Patel', 'Ananya Gupta', 'Vikram Singh', 'Meera Nair'];
   const name = googleNames[Math.floor(Math.random() * googleNames.length)];
   const email = `${name.toLowerCase().replace(' ', '.')}@gmail.com`;
+  const avatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=16a34a&color=fff&bold=true`;
 
-  return loginOrSignup({
-    name,
-    email,
-    role,
-    avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=16a34a&color=fff&bold=true`,
-  });
+  // Save so future Google logins reuse the same profile
+  localStorage.setItem(savedKey, JSON.stringify({ name, email, avatar }));
+
+  return loginOrSignup({ name, email, role, avatar });
 }
 
 function getAllUsers(): UserProfile[] {
