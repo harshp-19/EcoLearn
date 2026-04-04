@@ -26,11 +26,6 @@ const Login = () => {
     }
   };
 
-  const handleGoogleSignIn = () => {
-    const user = loginWithGoogle(role);
-    toast({ title: `Welcome, ${user.name}! 🌿`, description: `Signed in with Google as ${role}` });
-    navigate(role === 'student' ? '/student' : '/teacher');
-  };
 
   return (
     <div
