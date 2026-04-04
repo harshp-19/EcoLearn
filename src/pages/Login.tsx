@@ -91,28 +91,6 @@ const Login = () => {
         </CardHeader>
 
         <CardContent className="space-y-4">
-          {/* Google Sign In */}
-          <Button
-            type="button"
-            variant="outline"
-            className="w-full py-5 font-semibold text-base border-2 hover:bg-muted/50 transition-all duration-300"
-            onClick={handleGoogleSignIn}
-          >
-            <Chrome className="w-5 h-5 mr-3" />
-            Continue with Google
-          </Button>
-
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-muted-foreground/20" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background/80 backdrop-blur-sm px-3 text-muted-foreground">
-                or {isSignup ? 'sign up' : 'login'} with email
-              </span>
-            </div>
-          </div>
-
           <form onSubmit={handleLogin} className="space-y-4">
             <Input
               type="text"
