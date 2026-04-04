@@ -231,7 +231,7 @@ const StudentDashboard = () => {
                       ? 'bg-emerald-100 border border-emerald-300'
                       : 'bg-red-100 border border-red-300 animate-pulse'
                   }`}>
-                    <Flame className={`w-4 h-4 transition-transform duration-300 ${streak > 0 ? 'text-orange-500 animate-bounce' : 'text-muted-foreground'}`} />
+                    <Flame className={`w-4 h-4 ${streak > 0 ? 'text-orange-500' : 'text-muted-foreground'}`} />
                     <span className={`text-sm font-semibold ${
                       streakInfo.lastActiveDate === new Date().toISOString().slice(0, 10) ? 'text-emerald-700' : 'text-red-600'
                     }`}>
