@@ -147,6 +147,27 @@ const RewardsStore = () => {
         {(['theme', 'avatar', 'title'] as const).map(cat => (
           <TabsContent key={cat} value={cat}>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {cat === 'theme' && (
+                <Card className={`transition-all duration-300 hover:scale-[1.02] ${!activeEquipment.activeTheme ? 'ring-2 ring-primary/50 bg-primary/5' : ''}`}>
+                  <CardContent className="p-5">
+                    <div className="text-center mb-3">
+                      <span className="text-4xl block mb-2">☀️</span>
+                      <h3 className="font-bold text-sm">Default Light</h3>
+                      <p className="text-xs text-muted-foreground mt-1">Classic light theme</p>
+                    </div>
+                    <div className="flex items-center justify-center mb-3">
+                      <Badge variant="default" className="bg-primary/10 text-primary border-primary/20">
+                        <Check className="w-3 h-3 mr-1" /> Free
+                      </Badge>
+                    </div>
+                    <Button size="sm" className="w-full" variant={!activeEquipment.activeTheme ? 'default' : 'outline'}
+                      disabled={!activeEquipment.activeTheme}
+                      onClick={() => { unequipCategory(userName, 'theme'); toast.success('☀️ Default Light theme applied!'); refresh(); }}>
+                      {!activeEquipment.activeTheme ? <><Check className="w-3 h-3 mr-1" /> Active</> : <><Sparkles className="w-3 h-3 mr-1" /> Apply</>}
+                    </Button>
+                  </CardContent>
+                </Card>
+              )}
               {ALL_REWARDS.filter(r => r.category === cat).map(renderRewardCard)}
             </div>
           </TabsContent>
