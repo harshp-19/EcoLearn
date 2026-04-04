@@ -203,7 +203,7 @@ const StudentDashboard = () => {
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-teal-50 to-blue-50">
       {/* Double Points Banner */}
       {doublePoints && (
-        <div className="bg-gradient-to-r from-yellow-400 via-orange-400 to-yellow-400 text-white text-center py-2 font-bold text-sm animate-pulse-soft">
+        <div className="bg-gradient-to-r from-yellow-400 via-orange-400 to-yellow-400 text-white text-center py-2 font-bold text-sm">
           <Zap className="w-4 h-4 inline mr-1" />
           ⚡ DOUBLE POINTS DAY — All points earned today are 2x! ⚡
         </div>
@@ -218,7 +218,7 @@ const StudentDashboard = () => {
           </div>
           <div className="flex items-center space-x-4">
             <div className={`flex items-center space-x-2 bg-primary/10 rounded-full px-4 py-2 transition-all duration-300 ${showCelebration ? 'celebration animate-wiggle' : ''}`}>
-              <Trophy className="w-5 h-5 text-primary animate-bounce-gentle" />
+              <Trophy className="w-5 h-5 text-primary" />
               <span className="font-bold text-primary text-xl">{ecoPoints}</span>
               <span className="text-sm font-medium text-primary/80">pts ✨</span>
             </div>
