@@ -7,7 +7,7 @@ import { ArrowLeft, Trophy, ShoppingBag, Palette, User, Tag, Check, Lock, Sparkl
 import { useNavigate } from 'react-router-dom';
 import { getCurrentUser } from '@/lib/authStore';
 import { getStudentPoints, addPoints, onStoreUpdate } from '@/lib/submissionStore';
-import { ALL_REWARDS, getUnlockedRewards, purchaseReward, equipReward, getActiveEquipment, type RewardItem } from '@/lib/rewardsStore';
+import { ALL_REWARDS, getUnlockedRewards, purchaseReward, equipReward, unequipCategory, getActiveEquipment, type RewardItem } from '@/lib/rewardsStore';
 import { toast } from 'sonner';
 
 const BASE_POINTS = 85;
