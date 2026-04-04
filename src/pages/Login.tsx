@@ -3,10 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { BookOpen, Leaf, Users, GraduationCap, Chrome } from 'lucide-react';
+import { BookOpen, Leaf, Users, GraduationCap } from 'lucide-react';
 import heroBackground from '@/assets/hero-background.jpg';
 import ecoLearnLogo from '@/assets/ecolearn-logo.jpg';
-import { loginOrSignup, loginWithGoogle } from '@/lib/authStore';
+import { loginOrSignup } from '@/lib/authStore';
 import { toast } from '@/hooks/use-toast';
 
 const Login = () => {
