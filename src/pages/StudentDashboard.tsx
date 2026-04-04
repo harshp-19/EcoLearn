@@ -218,7 +218,7 @@ const StudentDashboard = () => {
           </div>
           <div className="flex items-center space-x-4">
             <div className={`flex items-center space-x-2 bg-primary/10 rounded-full px-4 py-2 transition-all duration-300 ${showCelebration ? 'celebration animate-wiggle' : ''}`}>
-              <Trophy className="w-5 h-5 text-primary animate-bounce-gentle" />
+              <Trophy className="w-5 h-5 text-primary" />
               <span className="font-bold text-primary text-xl">{ecoPoints}</span>
               <span className="text-sm font-medium text-primary/80">pts ✨</span>
             </div>
