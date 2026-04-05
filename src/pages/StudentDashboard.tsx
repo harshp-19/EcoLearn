@@ -615,10 +615,18 @@ const StudentDashboard = () => {
                 {ALL_BADGES.map((badge) => {
                   const unlocked = unlockedBadgeIds.includes(badge.id);
                   return (
-                    <Badge key={badge.id} variant="outline"
-                      className={`justify-center p-3 text-sm ${unlocked ? 'bg-primary/5 border-primary/20 text-primary font-semibold badge-unlock' : 'bg-muted/10 border-dashed border-muted/30 text-muted-foreground'}`}>
-                      {unlocked ? `${badge.emoji} ${badge.name}` : `🔒 ${badge.name}`}
-                    </Badge>
+                    <div key={badge.id} className="flex items-center gap-2">
+                      <Badge variant="outline"
+                        className={`flex-1 justify-center p-3 text-sm transition-all duration-300 hover:scale-[1.02] ${unlocked ? 'bg-primary/5 border-primary/20 text-primary font-semibold' : 'bg-muted/10 border-dashed border-muted/30 text-muted-foreground'}`}>
+                        {unlocked ? `${badge.emoji} ${badge.name}` : `🔒 ${badge.name}`}
+                      </Badge>
+                      {unlocked && (
+                        <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0 hover:bg-primary/10"
+                          onClick={() => setShareModal({ isOpen: true, type: 'badge', title: badge.name, emoji: badge.emoji, description: badge.description })}>
+                          <Share2 className="w-3.5 h-3.5 text-primary" />
+                        </Button>
+                      )}
+                    </div>
                   );
                 })}
               </div>
