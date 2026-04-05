@@ -146,7 +146,10 @@ const StudentDashboard = () => {
       setStreak(streakResult.streakCount);
       setShowCelebration(true);
       toast.success('🎉 Awesome! Correct Answer!', { description: `+${pts} eco-points earned!${doublePoints ? ' (2x!)' : ''} 🌟 Streak: ${streakResult.streakCount} days` });
-      setTimeout(() => setShowCelebration(false), 1000);
+      setTimeout(() => {
+        setShowCelebration(false);
+        setShareModal({ isOpen: true, type: 'quiz', title: activeLesson.title, emoji: activeLesson.emoji, description: `Scored ${pts} eco-points!` });
+      }, 1000);
       runBadgeCheck();
       refreshData();
     } else {
