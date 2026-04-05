@@ -150,7 +150,7 @@ const StudentDashboard = () => {
       runBadgeCheck();
       refreshData();
     } else {
-      toast({ title: '❌ Oops! Not quite right', description: 'Don\'t worry! Try again to earn those points! 💪', variant: 'destructive' });
+      toast.error('❌ Oops! Not quite right', { description: 'Don\'t worry! Try again to earn those points! 💪' });
     }
     setShowQuizModal(false);
   };
