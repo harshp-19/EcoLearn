@@ -273,3 +273,11 @@ export function getLessonProgressPercent(studentName: string, lessonId: string):
 export function getCompletedLessonsCount(studentName: string): number {
   return LESSONS.filter(l => isLessonCompleted(studentName, l.id)).length;
 }
+
+/** Returns the first lesson that hasn't been completed, or the last lesson if all are done */
+export function getFirstIncompleteLessonIndex(studentName: string): number {
+  for (let i = 0; i < LESSONS.length; i++) {
+    if (!isLessonCompleted(studentName, LESSONS[i].id)) return i;
+  }
+  return LESSONS.length - 1;
+}
