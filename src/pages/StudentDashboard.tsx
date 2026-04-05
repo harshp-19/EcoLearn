@@ -176,7 +176,7 @@ const StudentDashboard = () => {
     addPoints(userName, pts);
     setEcoPoints(prev => prev + pts);
     recordActivity(userName);
-    toast({ title: '✅ Mission Complete!', description: `+${pts} eco-points earned!${doublePoints ? ' (2x!)' : ''}` });
+    toast.success('✅ Mission Complete!', { description: `+${pts} eco-points earned!${doublePoints ? ' (2x!)' : ''}` });
     runBadgeCheck();
   };
 
