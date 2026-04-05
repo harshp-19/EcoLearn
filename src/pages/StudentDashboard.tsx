@@ -111,7 +111,7 @@ const StudentDashboard = () => {
       setUnlockedBadgeIds(getUnlockedBadges(userName));
       newBadges.forEach((id) => {
         const b = ALL_BADGES.find(x => x.id === id);
-        if (b) toast({ title: '🏆 NEW BADGE UNLOCKED!', description: `${b.emoji} ${b.name} — ${b.description}` });
+        if (b) toast.success(`🏆 NEW BADGE UNLOCKED! ${b.emoji} ${b.name}`, { description: b.description });
       });
     }
   }, [userName]);
