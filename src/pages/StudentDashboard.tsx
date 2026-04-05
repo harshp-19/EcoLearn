@@ -145,7 +145,7 @@ const StudentDashboard = () => {
       const streakResult = recordActivity(userName);
       setStreak(streakResult.streakCount);
       setShowCelebration(true);
-      toast({ title: '🎉 Awesome! Correct Answer!', description: `+${pts} eco-points earned!${doublePoints ? ' (2x!)' : ''} 🌟 Streak: ${streakResult.streakCount} days` });
+      toast.success('🎉 Awesome! Correct Answer!', { description: `+${pts} eco-points earned!${doublePoints ? ' (2x!)' : ''} 🌟 Streak: ${streakResult.streakCount} days` });
       setTimeout(() => setShowCelebration(false), 1000);
       runBadgeCheck();
       refreshData();
