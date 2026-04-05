@@ -56,6 +56,7 @@ const StudentDashboard = () => {
   const [completedLessons, setCompletedLessons] = useState(() => getCompletedLessonsCount(userName));
   const [streakInfo, setStreakInfo] = useState(() => getStreakInfo(userName));
   const [doublePoints] = useState(() => isDoublePointsDay());
+  const [shareModal, setShareModal] = useState<{ isOpen: boolean; type: 'badge' | 'quiz' | 'achievement'; title: string; emoji: string; description?: string }>({ isOpen: false, type: 'badge', title: '', emoji: '' });
   const ecoTip = getDailyEcoTip();
 
   useEffect(() => {
