@@ -178,13 +178,14 @@
 /* Custom Component Classes */
 @layer components {
   .glass-card {
-    @apply backdrop-blur-lg border border-white/20 transition-all duration-300 hover:shadow-xl;
+    @apply backdrop-blur-lg border border-white/20 transition-all duration-[400ms] ease-in-out;
     background: var(--glass-bg);
     box-shadow: var(--shadow-card);
   }
 
   .glass-card:hover {
     transform: translateY(-2px);
+    box-shadow: 0 8px 25px -5px hsl(var(--primary) / 0.12);
   }
 
   .btn-eco {
