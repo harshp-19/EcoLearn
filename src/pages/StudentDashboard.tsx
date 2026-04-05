@@ -650,6 +650,16 @@ const StudentDashboard = () => {
         challenges={activeLesson.challenges}
         lessonTitle={activeLesson.title}
       />
+      <ShareModal
+        isOpen={shareModal.isOpen}
+        onClose={() => setShareModal(prev => ({ ...prev, isOpen: false }))}
+        type={shareModal.type}
+        title={shareModal.title}
+        emoji={shareModal.emoji}
+        userName={userName}
+        ecoPoints={ecoPoints}
+        description={shareModal.description}
+      />
     </div>
   );
 };
