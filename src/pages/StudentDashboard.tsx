@@ -163,7 +163,7 @@ const StudentDashboard = () => {
       const streakResult = recordActivity(userName);
       setStreak(streakResult.streakCount);
       refreshData();
-      toast({ title: '📸 Challenge Submitted!', description: `Your ${activeLesson.title.toLowerCase()} action is pending teacher approval ⏳` });
+      toast.success('📸 Challenge Submitted!', { description: `Your ${activeLesson.title.toLowerCase()} action is pending teacher approval ⏳` });
     };
     reader.readAsDataURL(file);
     setShowUploadModal(false);
