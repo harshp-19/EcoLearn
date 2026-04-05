@@ -65,20 +65,19 @@ const StudentDashboard = () => {
     setStreakInfo(getStreakInfo(userName));
 
     if (result.streakBroken) {
-      toast({ title: '💔 Streak Lost!', description: 'Your streak was reset. Stay active daily!', variant: 'destructive' });
+      toast.error('💔 Streak Lost!', { description: 'Your streak was reset. Stay active daily!' });
     } else if (result.freezeUsed) {
-      toast({ title: '❄️ Streak Freeze Used!', description: 'You missed a day but your streak is saved!' });
+      toast.info('❄️ Streak Freeze Used!', { description: 'You missed a day but your streak is saved!' });
     } else if (result.increased && result.streakCount > 1) {
       const bonusPoints = doublePoints ? 4 : 2;
       addPoints(userName, bonusPoints);
-      toast({
-        title: `🔥 ${result.streakCount} day streak!`,
+      toast.success(`🔥 ${result.streakCount} day streak!`, {
         description: `+${bonusPoints} bonus points${doublePoints ? ' (2x Double Points Day!)' : ''}`
       });
     }
 
     if (doublePoints) {
-      toast({ title: '⚡ Double Points Day!', description: 'All points earned today are doubled!' });
+      toast('⚡ Double Points Day!', { description: 'All points earned today are doubled!' });
     }
   }, [userName]);
 
