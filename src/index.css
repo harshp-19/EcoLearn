@@ -178,7 +178,8 @@
 /* Custom Component Classes */
 @layer components {
   .glass-card {
-    @apply backdrop-blur-lg border border-white/20 transition-all duration-[400ms] ease-in-out;
+    @apply backdrop-blur-lg border border-white/20 transition-all ease-in-out;
+    transition-duration: 400ms;
     background: var(--glass-bg);
     box-shadow: var(--shadow-card);
   }

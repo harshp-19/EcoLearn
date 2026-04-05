@@ -28,7 +28,7 @@ import {
 } from '@/lib/gamificationStore';
 import {
   LESSONS, type LessonDef, markQuizCompleted, markChallengeSubmitted,
-  getCompletedLessonsCount,
+  getCompletedLessonsCount, getFirstIncompleteLessonIndex,
 } from '@/lib/lessonStore';
 import { getCurrentUser, logout } from '@/lib/authStore';
 
@@ -52,7 +52,7 @@ const StudentDashboard = () => {
   const [streak, setStreak] = useState(() => getStreak(userName));
   const [showCelebration, setShowCelebration] = useState(false);
   const [dailyMissions, setDailyMissions] = useState<DailyMission[]>(() => getDailyMissions(userName));
-  const [activeLesson, setActiveLesson] = useState<LessonDef>(LESSONS[0]);
+  const [activeLesson, setActiveLesson] = useState<LessonDef>(() => LESSONS[getFirstIncompleteLessonIndex(userName)]);
   const [completedLessons, setCompletedLessons] = useState(() => getCompletedLessonsCount(userName));
   const [streakInfo, setStreakInfo] = useState(() => getStreakInfo(userName));
   const [doublePoints] = useState(() => isDoublePointsDay());
