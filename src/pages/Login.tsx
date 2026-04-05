@@ -21,7 +21,7 @@ const Login = () => {
     e.preventDefault();
     if (email && password && name) {
       loginOrSignup({ name, email, role });
-      toast({ title: `Welcome, ${name}! 🌿`, description: `Logged in as ${role}` });
+      toast.success(`Welcome, ${name}! 🌿`, { description: `Logged in as ${role}` });
       navigate(role === 'student' ? '/student' : '/teacher');
     }
   };
