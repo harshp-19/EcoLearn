@@ -7,7 +7,7 @@ import { BookOpen, Leaf, Users, GraduationCap } from 'lucide-react';
 import heroBackground from '@/assets/hero-background.jpg';
 import ecoLearnLogo from '@/assets/ecolearn-logo.jpg';
 import { loginOrSignup } from '@/lib/authStore';
-import { toast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 
 const Login = () => {
   const [role, setRole] = useState<'student' | 'teacher'>('student');
@@ -21,7 +21,7 @@ const Login = () => {
     e.preventDefault();
     if (email && password && name) {
       loginOrSignup({ name, email, role });
-      toast({ title: `Welcome, ${name}! 🌿`, description: `Logged in as ${role}` });
+      toast.success(`Welcome, ${name}! 🌿`, { description: `Logged in as ${role}` });
       navigate(role === 'student' ? '/student' : '/teacher');
     }
   };

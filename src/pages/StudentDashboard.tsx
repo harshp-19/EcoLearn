@@ -6,15 +6,16 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Leaf, Trophy, Upload, Play, Award, Target, TreePine, Home, Sun,
-  Users, LogOut, Clock, CheckCircle, XCircle, FileText, Flame, Lightbulb, ListChecks, BookOpen, Snowflake, Zap, Info
+  Users, LogOut, Clock, CheckCircle, XCircle, FileText, Flame, Lightbulb, ListChecks, BookOpen, Snowflake, Zap, Info, Share2
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import ecoLearnLogo from '@/assets/ecolearn-logo.jpg';
 import { QuizModal } from '@/components/QuizModal';
 import { ChallengeUploadModal } from '@/components/ChallengeUploadModal';
 import { LessonPath } from '@/components/LessonPath';
+import { ShareModal } from '@/components/ShareModal';
 import { useNavigate } from 'react-router-dom';
-import { toast } from '@/hooks/use-toast';
+import { toast } from 'sonner';
 import {
   addSubmission, addPoints, getSubmissionsByStudent, initStudentPoints,
   getStudentPoints, onStoreUpdate, type Submission,
@@ -55,6 +56,7 @@ const StudentDashboard = () => {
   const [completedLessons, setCompletedLessons] = useState(() => getCompletedLessonsCount(userName));
   const [streakInfo, setStreakInfo] = useState(() => getStreakInfo(userName));
   const [doublePoints] = useState(() => isDoublePointsDay());
+  const [shareModal, setShareModal] = useState<{ isOpen: boolean; type: 'badge' | 'quiz' | 'achievement'; title: string; emoji: string; description?: string }>({ isOpen: false, type: 'badge', title: '', emoji: '' });
   const ecoTip = getDailyEcoTip();
 
   useEffect(() => {
@@ -63,20 +65,19 @@ const StudentDashboard = () => {
     setStreakInfo(getStreakInfo(userName));
 
     if (result.streakBroken) {
-      toast({ title: '💔 Streak Lost!', description: 'Your streak was reset. Stay active daily!', variant: 'destructive' });
+      toast.error('💔 Streak Lost!', { description: 'Your streak was reset. Stay active daily!' });
     } else if (result.freezeUsed) {
-      toast({ title: '❄️ Streak Freeze Used!', description: 'You missed a day but your streak is saved!' });
+      toast.info('❄️ Streak Freeze Used!', { description: 'You missed a day but your streak is saved!' });
     } else if (result.increased && result.streakCount > 1) {
       const bonusPoints = doublePoints ? 4 : 2;
       addPoints(userName, bonusPoints);
-      toast({
-        title: `🔥 ${result.streakCount} day streak!`,
+      toast.success(`🔥 ${result.streakCount} day streak!`, {
         description: `+${bonusPoints} bonus points${doublePoints ? ' (2x Double Points Day!)' : ''}`
       });
     }
 
     if (doublePoints) {
-      toast({ title: '⚡ Double Points Day!', description: 'All points earned today are doubled!' });
+      toast('⚡ Double Points Day!', { description: 'All points earned today are doubled!' });
     }
   }, [userName]);
 
@@ -110,7 +111,7 @@ const StudentDashboard = () => {
       setUnlockedBadgeIds(getUnlockedBadges(userName));
       newBadges.forEach((id) => {
         const b = ALL_BADGES.find(x => x.id === id);
-        if (b) toast({ title: '🏆 NEW BADGE UNLOCKED!', description: `${b.emoji} ${b.name} — ${b.description}` });
+        if (b) toast.success(`🏆 NEW BADGE UNLOCKED! ${b.emoji} ${b.name}`, { description: b.description });
       });
     }
   }, [userName]);
@@ -144,12 +145,15 @@ const StudentDashboard = () => {
       const streakResult = recordActivity(userName);
       setStreak(streakResult.streakCount);
       setShowCelebration(true);
-      toast({ title: '🎉 Awesome! Correct Answer!', description: `+${pts} eco-points earned!${doublePoints ? ' (2x!)' : ''} 🌟 Streak: ${streakResult.streakCount} days` });
-      setTimeout(() => setShowCelebration(false), 1000);
+      toast.success('🎉 Awesome! Correct Answer!', { description: `+${pts} eco-points earned!${doublePoints ? ' (2x!)' : ''} 🌟 Streak: ${streakResult.streakCount} days` });
+      setTimeout(() => {
+        setShowCelebration(false);
+        setShareModal({ isOpen: true, type: 'quiz', title: activeLesson.title, emoji: activeLesson.emoji, description: `Scored ${pts} eco-points!` });
+      }, 1000);
       runBadgeCheck();
       refreshData();
     } else {
-      toast({ title: '❌ Oops! Not quite right', description: 'Don\'t worry! Try again to earn those points! 💪', variant: 'destructive' });
+      toast.error('❌ Oops! Not quite right', { description: 'Don\'t worry! Try again to earn those points! 💪' });
     }
     setShowQuizModal(false);
   };
@@ -162,7 +166,7 @@ const StudentDashboard = () => {
       const streakResult = recordActivity(userName);
       setStreak(streakResult.streakCount);
       refreshData();
-      toast({ title: '📸 Challenge Submitted!', description: `Your ${activeLesson.title.toLowerCase()} action is pending teacher approval ⏳` });
+      toast.success('📸 Challenge Submitted!', { description: `Your ${activeLesson.title.toLowerCase()} action is pending teacher approval ⏳` });
     };
     reader.readAsDataURL(file);
     setShowUploadModal(false);
@@ -175,7 +179,7 @@ const StudentDashboard = () => {
     addPoints(userName, pts);
     setEcoPoints(prev => prev + pts);
     recordActivity(userName);
-    toast({ title: '✅ Mission Complete!', description: `+${pts} eco-points earned!${doublePoints ? ' (2x!)' : ''}` });
+    toast.success('✅ Mission Complete!', { description: `+${pts} eco-points earned!${doublePoints ? ' (2x!)' : ''}` });
     runBadgeCheck();
   };
 
@@ -611,10 +615,18 @@ const StudentDashboard = () => {
                 {ALL_BADGES.map((badge) => {
                   const unlocked = unlockedBadgeIds.includes(badge.id);
                   return (
-                    <Badge key={badge.id} variant="outline"
-                      className={`justify-center p-3 text-sm ${unlocked ? 'bg-primary/5 border-primary/20 text-primary font-semibold badge-unlock' : 'bg-muted/10 border-dashed border-muted/30 text-muted-foreground'}`}>
-                      {unlocked ? `${badge.emoji} ${badge.name}` : `🔒 ${badge.name}`}
-                    </Badge>
+                    <div key={badge.id} className="flex items-center gap-2">
+                      <Badge variant="outline"
+                        className={`flex-1 justify-center p-3 text-sm transition-all duration-300 hover:scale-[1.02] ${unlocked ? 'bg-primary/5 border-primary/20 text-primary font-semibold' : 'bg-muted/10 border-dashed border-muted/30 text-muted-foreground'}`}>
+                        {unlocked ? `${badge.emoji} ${badge.name}` : `🔒 ${badge.name}`}
+                      </Badge>
+                      {unlocked && (
+                        <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0 hover:bg-primary/10"
+                          onClick={() => setShareModal({ isOpen: true, type: 'badge', title: badge.name, emoji: badge.emoji, description: badge.description })}>
+                          <Share2 className="w-3.5 h-3.5 text-primary" />
+                        </Button>
+                      )}
+                    </div>
                   );
                 })}
               </div>
@@ -637,6 +649,16 @@ const StudentDashboard = () => {
         onUpload={handleChallengeUpload}
         challenges={activeLesson.challenges}
         lessonTitle={activeLesson.title}
+      />
+      <ShareModal
+        isOpen={shareModal.isOpen}
+        onClose={() => setShareModal(prev => ({ ...prev, isOpen: false }))}
+        type={shareModal.type}
+        title={shareModal.title}
+        emoji={shareModal.emoji}
+        userName={userName}
+        ecoPoints={ecoPoints}
+        description={shareModal.description}
       />
     </div>
   );
