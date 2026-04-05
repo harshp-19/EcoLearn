@@ -11,6 +11,7 @@ import Leaderboard from "./pages/Leaderboard";
 import NotFound from "./pages/NotFound";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { ThemeProvider } from "./lib/themeProvider";
+import { PageTransition } from "./components/PageTransition";
 
 const queryClient = new QueryClient();
 
