@@ -8,6 +8,7 @@ import {
   Leaf, Trophy, Upload, Play, Award, Target, TreePine, Home, Sun,
   Users, LogOut, Clock, CheckCircle, XCircle, FileText, Flame, Lightbulb, ListChecks, BookOpen, Snowflake, Zap, Info, Share2
 } from 'lucide-react';
+import { getActiveEquipment, ALL_REWARDS } from '@/lib/rewardsStore';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import ecoLearnLogo from '@/assets/ecolearn-logo.jpg';
 import { QuizModal } from '@/components/QuizModal';
@@ -39,6 +40,12 @@ const StudentDashboard = () => {
   const user = getCurrentUser();
   const userName = user?.name || 'Aarav';
   const userAvatar = user?.avatar || '';
+
+  const [activeEquipment, setActiveEquipment] = useState(() => getActiveEquipment(userName));
+  const equippedAvatarReward = ALL_REWARDS.find(r => r.id === activeEquipment.activeAvatar);
+  const equippedTitleReward = ALL_REWARDS.find(r => r.id === activeEquipment.activeTitle);
+  const displayAvatar = equippedAvatarReward?.icon || '';
+  const displayTitle = equippedTitleReward?.name || '';
 
   useEffect(() => { initStudentPoints(userName, BASE_POINTS); }, [userName]);
 
@@ -90,6 +97,7 @@ const StudentDashboard = () => {
     setDailyMissions(getDailyMissions(userName));
     setCompletedLessons(getCompletedLessonsCount(userName));
     setStreakInfo(getStreakInfo(userName));
+    setActiveEquipment(getActiveEquipment(userName));
   }, [userName]);
 
   useEffect(() => {
@@ -253,7 +261,11 @@ const StudentDashboard = () => {
               </Tooltip>
             </TooltipProvider>
             <div className="flex items-center space-x-2">
-              {userAvatar ? (
+              {displayAvatar ? (
+                <div className="w-10 h-10 rounded-full border-2 border-primary/20 bg-primary/10 flex items-center justify-center text-xl">
+                  {displayAvatar}
+                </div>
+              ) : userAvatar ? (
                 <img src={userAvatar} alt={userName} className="w-10 h-10 rounded-full border-2 border-primary/20" />
               ) : (
                 <div className="w-10 h-10 rounded-full border-2 border-primary/20 bg-primary/10 flex items-center justify-center text-sm font-bold text-primary">
@@ -262,7 +274,11 @@ const StudentDashboard = () => {
               )}
               <div className="hidden md:block">
                 <p className="font-semibold">{userName}</p>
-                <p className="text-sm text-muted-foreground">Level: {currentLevel.name}</p>
+                {displayTitle ? (
+                  <p className="text-sm text-primary font-medium">{displayTitle}</p>
+                ) : (
+                  <p className="text-sm text-muted-foreground">Level: {currentLevel.name}</p>
+                )}
               </div>
             </div>
             <Button variant="outline" size="sm" onClick={handleLogout} className="hover:bg-destructive hover:text-destructive-foreground">
