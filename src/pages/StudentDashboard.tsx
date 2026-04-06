@@ -518,19 +518,19 @@ const StudentDashboard = () => {
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                 <div className="text-center p-4 rounded-xl bg-primary/5 hover:bg-primary/10 transition-all duration-300 hover:scale-105">
-                  <div className="text-4xl font-bold text-primary mb-2 animate-bounce-gentle">{completedLessons}</div>
+                  <div className="text-4xl font-bold text-primary mb-2">{completedLessons}</div>
                   <p className="text-sm font-medium text-primary">📚 Lessons Done</p>
                 </div>
                 <div className="text-center p-4 rounded-xl bg-primary/5 hover:bg-primary/10 transition-all duration-300 hover:scale-105">
-                  <div className="text-4xl font-bold text-primary mb-2 animate-bounce-gentle">{quizzesCompleted}</div>
+                  <div className="text-4xl font-bold text-primary mb-2">{quizzesCompleted}</div>
                   <p className="text-sm font-medium text-primary">🧠 Quizzes Completed</p>
                 </div>
                 <div className="text-center p-4 rounded-xl bg-secondary/5 hover:bg-secondary/10 transition-all duration-300 hover:scale-105">
-                  <div className="text-4xl font-bold text-secondary mb-2 animate-bounce-gentle">{approvedChallenges}</div>
+                  <div className="text-4xl font-bold text-secondary mb-2">{approvedChallenges}</div>
                   <p className="text-sm font-medium text-secondary">✅ Challenges Approved</p>
                 </div>
                 <div className="text-center p-4 rounded-xl bg-accent/5 hover:bg-accent/10 transition-all duration-300 hover:scale-105">
-                  <div className="text-4xl font-bold text-accent mb-2 animate-bounce-gentle">{unlockedBadgeIds.length}</div>
+                  <div className="text-4xl font-bold text-accent mb-2">{unlockedBadgeIds.length}</div>
                   <p className="text-sm font-medium text-accent">🏆 Badges Earned</p>
                 </div>
               </div>
