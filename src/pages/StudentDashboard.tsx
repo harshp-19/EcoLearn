@@ -97,6 +97,7 @@ const StudentDashboard = () => {
     setDailyMissions(getDailyMissions(userName));
     setCompletedLessons(getCompletedLessonsCount(userName));
     setStreakInfo(getStreakInfo(userName));
+    setActiveEquipment(getActiveEquipment(userName));
   }, [userName]);
 
   useEffect(() => {
