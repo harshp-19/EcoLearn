@@ -411,7 +411,7 @@ const StudentDashboard = () => {
                 <div className="text-center p-3 rounded-xl bg-blue-50 border border-blue-200/50">
                   <Snowflake className="w-6 h-6 mx-auto text-blue-400 mb-1" />
                   <div className="text-base font-bold text-blue-600">
-                    {streakInfo.freezeAvailable && !streakInfo.freezeUsed ? '❄️ Available' : '✗ Used'}
+                    {streakInfo.freezeAvailable && !streakInfo.freezeUsed ? '❄️ Available' : '🚫 Used'}
                   </div>
                   <p className="text-xs text-muted-foreground font-medium">Streak Freeze</p>
                 </div>
