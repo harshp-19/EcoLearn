@@ -261,7 +261,11 @@ const StudentDashboard = () => {
               </Tooltip>
             </TooltipProvider>
             <div className="flex items-center space-x-2">
-              {userAvatar ? (
+              {displayAvatar ? (
+                <div className="w-10 h-10 rounded-full border-2 border-primary/20 bg-primary/10 flex items-center justify-center text-xl">
+                  {displayAvatar}
+                </div>
+              ) : userAvatar ? (
                 <img src={userAvatar} alt={userName} className="w-10 h-10 rounded-full border-2 border-primary/20" />
               ) : (
                 <div className="w-10 h-10 rounded-full border-2 border-primary/20 bg-primary/10 flex items-center justify-center text-sm font-bold text-primary">
@@ -270,7 +274,11 @@ const StudentDashboard = () => {
               )}
               <div className="hidden md:block">
                 <p className="font-semibold">{userName}</p>
-                <p className="text-sm text-muted-foreground">Level: {currentLevel.name}</p>
+                {displayTitle ? (
+                  <p className="text-sm text-primary font-medium">{displayTitle}</p>
+                ) : (
+                  <p className="text-sm text-muted-foreground">Level: {currentLevel.name}</p>
+                )}
               </div>
             </div>
             <Button variant="outline" size="sm" onClick={handleLogout} className="hover:bg-destructive hover:text-destructive-foreground">
