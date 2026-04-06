@@ -41,6 +41,12 @@ const StudentDashboard = () => {
   const userName = user?.name || 'Aarav';
   const userAvatar = user?.avatar || '';
 
+  const [activeEquipment, setActiveEquipment] = useState(() => getActiveEquipment(userName));
+  const equippedAvatarReward = ALL_REWARDS.find(r => r.id === activeEquipment.activeAvatar);
+  const equippedTitleReward = ALL_REWARDS.find(r => r.id === activeEquipment.activeTitle);
+  const displayAvatar = equippedAvatarReward?.icon || '';
+  const displayTitle = equippedTitleReward?.name || '';
+
   useEffect(() => { initStudentPoints(userName, BASE_POINTS); }, [userName]);
 
   const [ecoPoints, setEcoPoints] = useState(() => getStudentPoints(userName, 0) || BASE_POINTS);
