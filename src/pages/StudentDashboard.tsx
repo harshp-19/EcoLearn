@@ -8,6 +8,7 @@ import {
   Leaf, Trophy, Upload, Play, Award, Target, TreePine, Home, Sun,
   Users, LogOut, Clock, CheckCircle, XCircle, FileText, Flame, Lightbulb, ListChecks, BookOpen, Snowflake, Zap, Info, Share2
 } from 'lucide-react';
+import { getActiveEquipment, ALL_REWARDS } from '@/lib/rewardsStore';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import ecoLearnLogo from '@/assets/ecolearn-logo.jpg';
 import { QuizModal } from '@/components/QuizModal';
