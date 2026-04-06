@@ -558,10 +558,9 @@ const StudentDashboard = () => {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="text-center">
-                <div className="text-2xl font-bold eco-gradient bg-clip-text text-transparent mb-3 animate-pulse-soft">{currentLevel.name}</div>
+                <div className="text-2xl font-bold eco-gradient bg-clip-text text-transparent mb-3">{currentLevel.name}</div>
                 <div className="relative mb-4">
-                  <Progress value={currentLevel.progress} className="h-4 bg-muted/30" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary via-secondary to-accent rounded-full progress-glow transition-all duration-1000 ease-out" style={{ width: `${currentLevel.progress}%` }} />
+                  <Progress value={currentLevel.progress} className="h-4" />
                 </div>
                 <p className="text-sm font-medium text-muted-foreground bg-muted/20 rounded-full px-3 py-1">🎯 Next: {currentLevel.next}</p>
               </div>
