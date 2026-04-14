@@ -18,13 +18,16 @@ const Login = () => {
   const navigate = useNavigate();
 
   const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email && password && name) {
-      loginOrSignup({ name, email, role });
-      toast.success(`Welcome, ${name}! 🌿`, { description: `Logged in as ${role}` });
-      navigate(role === 'student' ? '/student' : '/teacher');
-    }
-  };
+  e.preventDefault();
+  if (email && password && name) {
+    loginOrSignup({ name, email, role });
+    toast.success(`Welcome, ${name}! 🌿`, { description: `Logged in as ${role}` });
+
+    navigate(role === 'student' ? '/student' : '/teacher', {
+      state: { userName: name }
+    });
+  }
+};
 
 
   return (
